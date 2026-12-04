@@ -510,7 +510,7 @@
           <path id="wire-const4-add4" d="M 132 142 L 160 142" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
           <text x="118" y="146" fill="#94a3b8" font-size="12" font-weight="bold">4</text>
 
-          <!-- PC+4 Adder output to top-right PCSrc Mux (0) -->
+          <!-- PC+4 Adder output to top-right Mux (0) -->
           <path id="wire-add4-pcmux" d="M 220 117 L 975 117" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
 
           <!-- Instruction Memory Output Bus & Junction Splits -->
@@ -559,7 +559,7 @@
           <path id="wire-se-alumux" d="M 602 560 L 602 476 L 642 476" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
           <path id="wire-se-shift" d="M 602 476 L 602 260 L 626 260" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
 
-          <!-- Shift left 2 -> Branch target Add -> Top-right PCSrc Mux (1) -->
+          <!-- Shift left 2 -> Branch target Add -> Top-right Mux (1) -->
           <path id="wire-shift-branchadd" d="M 684 260 L 725 260" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
           <path id="wire-branchadd-pcmux" d="M 785 235 L 948 235 L 948 153 L 975 153" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
 
@@ -578,10 +578,10 @@
           <!-- Rightmost MemtoReg Mux -> Bottom Write-Back loop -> Registers Write data -->
           <path id="wire-wb-bus" d="M 1010 459 L 1032 459 L 1032 652 L 424 652 L 424 495 L 448 495" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
 
-          <!-- Top-right PCSrc Mux -> Top loop back to PC -->
+          <!-- Top-right Mux -> Top loop back to PC -->
           <path id="wire-pcmux-pc" d="M 1011 135 L 1068 135 L 1068 32 L 20 32 L 20 365 L 38 365" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
 
-          <!-- ==================== EXACT 8 CONTROL WIRES (BLUE, MATCHING TEXTBOOK) ==================== -->
+          <!-- ==================== EXACT 8 OFFICIAL CONTROL WIRES (BLUE, MATCHING TEXTBOOK) ==================== -->
           <!-- 1. Reg2Loc: exits top-right of Control, goes UP, LEFT across top, DOWN between IMem & Regs, RIGHT into bottom of pre-reg Mux -->
           <path id="cwire-reg2loc" d="M 476 206 L 496 206 L 496 168 L 260 168 L 260 448 L 390 448 L 390 436" stroke="#0284c7" stroke-width="1.8" fill="none" />
 
@@ -589,7 +589,7 @@
           <path id="cwire-branch" d="M 488 221 L 866 221 L 866 322 L 892 322" stroke="#0284c7" stroke-width="1.8" fill="none" />
           <!-- ALU Zero -> bottom input of AND gate -->
           <path id="cwire-zero" d="M 770 396 L 845 396 L 845 338 L 892 338" stroke="#0284c7" stroke-width="1.8" fill="none" />
-          <!-- AND gate output (PCSrc) -> bottom of top-right PCSrc Mux -->
+          <!-- AND gate output -> bottom of top-right Mux (unlabeled in textbook diagram) -->
           <path id="cwire-pcsrc" d="M 926 330 L 993 330 L 993 166" stroke="#0284c7" stroke-width="1.8" fill="none" />
 
           <!-- 3. MemRead: goes all the way RIGHT past Data memory, DOWN along right side, loops LEFT into bottom of Data memory -->
@@ -756,7 +756,7 @@
             <text id="sel-val-memtoreg" x="992" y="417" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">0</text>
           </g>
 
-          <!-- Branch AND Gate (Branch & Zero -> PCSrc) -->
+          <!-- Branch AND Gate (Branch & Zero) -->
           <g id="comp-branch-gates" class="comp-box">
             <path d="M 892 315 L 910 315 A 15 15 0 0 1 910 345 L 892 345 Z" fill="#0f172a" stroke="#0284c7" stroke-width="2" />
           </g>
@@ -766,7 +766,7 @@
             <text id="sel-val-zero-in" x="886" y="341" fill="#38bdf8" text-anchor="end">0</text>
           </g>
 
-          <!-- PCSrc Mux (0 on top, 1 on bottom) -->
+          <!-- Top-right Next-PC Mux (0 on top, 1 on bottom) -->
           <g id="comp-mux-pcsrc" class="comp-box">
             <rect x="975" y="104" width="36" height="62" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2" />
             <text id="mux-pcsrc-pin0" class="pin-lbl" x="993" y="118" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">0</text>
@@ -775,13 +775,13 @@
             <text x="993" y="149" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">x</text>
             <text id="mux-pcsrc-pin1" class="pin-lbl" x="993" y="161" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">1</text>
           </g>
-          <!-- Selector value badge entering PCSrc Mux bottom -->
+          <!-- Selector value badge entering Next-PC Mux bottom -->
           <g id="sel-badge-pcsrc" opacity="0.22">
             <rect x="982" y="172" width="22" height="15" rx="4" fill="#0c1d33" stroke="#38bdf8" stroke-width="1.3" />
             <text id="sel-val-pcsrc-pin" x="993" y="183" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">0</text>
           </g>
 
-          <!-- ==================== EXACT 8 CONTROL SIGNAL LABELS ==================== -->
+          <!-- ==================== OFFICIAL CONTROL SIGNAL LABELS ONLY ==================== -->
           <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold">
             <text x="502" y="203" fill="#38bdf8">Reg2Loc=<tspan id="svg-val-reg2loc">0</tspan></text>
             <text x="502" y="218" fill="#38bdf8">Branch=<tspan id="svg-val-branch">0</tspan></text>
@@ -792,7 +792,6 @@
             <text x="502" y="293" fill="#38bdf8">ALUSrc=<tspan id="svg-val-alusrc">0</tspan></text>
             <text x="518" y="324" fill="#38bdf8">RegWrite=<tspan id="svg-val-regwrite">1</tspan></text>
             <text x="740" y="544" fill="#38bdf8">ALUCtrl=<tspan id="svg-val-aluctrl">0010</tspan></text>
-            <text x="1002" y="326" fill="#38bdf8">PCSrc=<tspan id="svg-val-pcsrc">0</tspan></text>
           </g>
 
           <!-- ==================== LIVE DATA VALUE BADGES ON WIRES ==================== -->
@@ -1079,7 +1078,7 @@
               <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">Reg2Loc</td><td class="py-2 px-3">Read register 2 comes from Rm field (bits 20:16).</td><td class="py-2 px-3">Read register 2 comes from Rt field (bits 4:0).</td></tr>
               <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">RegWrite</td><td class="py-2 px-3">None (no register is written).</td><td class="py-2 px-3">Register on Write register input is written with Write data.</td></tr>
               <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">ALUSrc</td><td class="py-2 px-3">Second ALU operand comes from Read data 2.</td><td class="py-2 px-3">Second ALU operand is the 64-bit sign-extended offset.</td></tr>
-              <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">PCSrc</td><td class="py-2 px-3">PC is replaced by PC + 4.</td><td class="py-2 px-3">PC is replaced by the branch target adder output.</td></tr>
+              <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">PCSrc (Branch ∧ Zero)</td><td class="py-2 px-3">PC is replaced by PC + 4.</td><td class="py-2 px-3">PC is replaced by the branch target adder output.</td></tr>
               <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">MemRead</td><td class="py-2 px-3">None.</td><td class="py-2 px-3">Data memory at Address input is placed on Read data output.</td></tr>
               <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">MemWrite</td><td class="py-2 px-3">None.</td><td class="py-2 px-3">Data memory at Address input is replaced by Write data input.</td></tr>
               <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">MemtoReg</td><td class="py-2 px-3">Value fed to register Write data comes from the ALU.</td><td class="py-2 px-3">Value fed to register Write data comes from Data memory.</td></tr>
@@ -1739,7 +1738,7 @@
         ALUSrc:   { val: '0', why: '' },
         RegWrite: { val: '1', why: '' },
         ALUCtrl:  { val: '0010', why: '' },
-        PCSrc:    { val: '0', why: '' }
+        'Next-PC Mux (Branch ∧ Zero)': { val: '0', why: '' }
       };
 
       if (['ADD', 'SUB', 'AND', 'ORR'].includes(mn)) {
@@ -1760,14 +1759,14 @@
         wbData = aluRes;
 
         signals.Reg2Loc  = { val: '0',  why: 'Selects Instruction[20-16] (Rm) as Read register 2.' };
-        signals.Branch   = { val: '0',  why: 'Not a conditional branch (CBZ); AND gate forces PCSrc=0.' };
+        signals.Branch   = { val: '0',  why: 'Not a conditional branch (CBZ); AND gate output is 0.' };
         signals.MemRead  = { val: '0',  why: 'R-type instructions do not read from Data memory.' };
         signals.MemtoReg = { val: '0',  why: 'Routes the ALU result (Mux input 0) to Registers Write data.' };
         signals.ALUOp    = { val: '10', why: 'Tells ALU control to decode the 11-bit opcode field [31-21].' };
         signals.MemWrite = { val: '0',  why: 'Prevents writing to Data memory.' };
         signals.ALUSrc   = { val: '0',  why: 'Selects Read data 2 (register Rm) as the 2nd ALU operand.' };
         signals.RegWrite = { val: '1',  why: 'Asserted (1) to write the ALU result into destination register Rd.' };
-        signals.PCSrc    = { val: '0',  why: 'Branch=0 → AND gate outputs PCSrc=0, advancing PC sequentially to PC + 4.' };
+        signals['Next-PC Mux (Branch ∧ Zero)'] = { val: '0',  why: 'Branch=0 → AND gate outputs 0 to the top-right Mux, advancing PC sequentially to PC + 4.' };
 
       } else if (mn === 'LDUR') {
         category = 'D-Format (Load)';
@@ -1781,7 +1780,7 @@
         wbData = memReadData;
 
         signals.Reg2Loc  = { val: 'X',  why: "Don't care (X): LDUR only reads base register Rn and writes to Rt." };
-        signals.Branch   = { val: '0',  why: 'Not a branch instruction; PCSrc=0.' };
+        signals.Branch   = { val: '0',  why: 'Not a branch instruction; AND gate output is 0.' };
         signals.MemRead  = { val: '1',  why: 'Asserted (1) so Data memory reads the value at Address = Rn + offset.' };
         signals.MemtoReg = { val: '1',  why: 'Selects Data memory Read data (Mux input 1) to write into Rt.' };
         signals.ALUOp    = { val: '00', why: 'Forces ALU to perform ADD (0010) to compute effective address (Base + Offset).' };
@@ -1789,7 +1788,7 @@
         signals.ALUSrc   = { val: '1',  why: 'Selects the 64-bit Sign-extended offset (Mux input 1) as the 2nd ALU input.' };
         signals.RegWrite = { val: '1',  why: 'Asserted (1) to write the loaded memory data into target register Rt.' };
         signals.ALUCtrl  = { val: '0010', why: 'ALUOp=00 configures ALU for ADD (0010) to sum base register Rn and offset.' };
-        signals.PCSrc    = { val: '0',  why: 'Branch=0 → PCSrc=0 advances PC sequentially to PC + 4.' };
+        signals['Next-PC Mux (Branch ∧ Zero)'] = { val: '0',  why: 'Branch=0 → AND gate outputs 0, advancing PC sequentially to PC + 4.' };
 
       } else if (mn === 'STUR') {
         category = 'D-Format (Store)';
@@ -1802,7 +1801,7 @@
         aluRes = rd1Val + imm;
 
         signals.Reg2Loc  = { val: '1',  why: 'Asserted (1): Routes Instruction[4-0] (Rt) to Read register 2 so Rt supplies Memory Write data.' };
-        signals.Branch   = { val: '0',  why: 'Not a branch instruction; PCSrc=0.' };
+        signals.Branch   = { val: '0',  why: 'Not a branch instruction; AND gate output is 0.' };
         signals.MemRead  = { val: '0',  why: 'Writing to memory, not reading.' };
         signals.MemtoReg = { val: 'X',  why: "Don't care (X): RegWrite is 0, so nothing is written back to Registers." };
         signals.ALUOp    = { val: '00', why: 'Forces ALU to ADD base register Rn + sign-extended offset.' };
@@ -1810,7 +1809,7 @@
         signals.ALUSrc   = { val: '1',  why: 'Selects the Sign-extended offset (Mux input 1) to add to base register Rn.' };
         signals.RegWrite = { val: '0',  why: 'Deasserted (0): Store instructions do not modify CPU registers.' };
         signals.ALUCtrl  = { val: '0010', why: 'ALUOp=00 configures ALU for ADD (0010) to calculate the target address.' };
-        signals.PCSrc    = { val: '0',  why: 'Branch=0 → PCSrc=0 advances PC sequentially to PC + 4.' };
+        signals['Next-PC Mux (Branch ∧ Zero)'] = { val: '0',  why: 'Branch=0 → AND gate outputs 0, advancing PC sequentially to PC + 4.' };
 
       } else if (mn === 'CBZ') {
         category = 'CB-Format (Conditional Branch)';
@@ -1824,7 +1823,7 @@
         branchTarget = pc + (imm * 4);
 
         signals.Reg2Loc  = { val: '1',  why: 'Asserted (1): Selects Instruction[4-0] (Rt) as Read register 2 so ALU can test Rt.' };
-        signals.Branch   = { val: '1',  why: 'Asserted (1): Enables the Branch AND gate so ALU Zero=1 asserts PCSrc=1.' };
+        signals.Branch   = { val: '1',  why: 'Asserted (1): Enables the Branch AND gate so ALU Zero=1 selects the branch target.' };
         signals.MemRead  = { val: '0',  why: 'Data memory is idle during branch instructions.' };
         signals.MemtoReg = { val: 'X',  why: "Don't care (X): RegWrite is 0." };
         signals.ALUOp    = { val: '01', why: 'Tells ALU control to select "pass input b" (0111) to test if Rt == 0.' };
@@ -1832,12 +1831,13 @@
         signals.ALUSrc   = { val: '0',  why: 'Routes Read data 2 (Rt) into ALU input B so ALU checks if Rt == 0.' };
         signals.RegWrite = { val: '0',  why: 'Branch instructions do not write to registers.' };
         signals.ALUCtrl  = { val: '0111', why: 'ALUOp=01 sets ALU to Pass-Input-B (0111), setting Zero=1 when Rt == 0.' };
-        signals.PCSrc    = { val: taken ? '1' : '0', why: taken ? `Branch=1 AND Zero=1 → PCSrc=1 jumps to Branch Target (${branchTarget})!` : `Rt=${rd2Val} ≠ 0 so Zero=0 → Branch AND Zero = 0 → continues to PC+4 (${pcPlus4}).` };
+        signals['Next-PC Mux (Branch ∧ Zero)'] = { val: taken ? '1' : '0', why: taken ? `Branch=1 AND Zero=1 → AND gate outputs 1 to jump to Branch Target (${branchTarget})!` : `Rt=${rd2Val} ≠ 0 so Zero=0 → Branch AND Zero = 0 → continues to PC+4 (${pcPlus4}).` };
       } else {
         throw new Error(`Datapath simulator supports R-format (ADD, SUB, AND, ORR), LDUR, STUR, and CBZ.`);
       }
 
-      return { bits, normalizedAsm, info, category, truthCol, rn, rm, rd, imm, rd1Val, rd2Val, aluRes, zeroFlag, memReadData, wbData, pc, pcPlus4, branchTarget, signals };
+      const nextPcSel = signals['Next-PC Mux (Branch ∧ Zero)'].val;
+      return { bits, normalizedAsm, info, category, truthCol, rn, rm, rd, imm, rd1Val, rd2Val, aluRes, zeroFlag, memReadData, wbData, pc, pcPlus4, branchTarget, nextPcSel, signals };
     }
 
     function renderW10() {
@@ -1870,7 +1870,7 @@
         ? "px-3.5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold shadow-sm"
         : "px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold";
 
-      // Update SVG Control Values & Live Data Labels (Exact 8 Control Signals)
+      // Update SVG Control Values & Live Data Labels (Exact 8 Official Control Signals + ALU Control)
       document.getElementById('svg-val-reg2loc').textContent  = ctx.signals.Reg2Loc.val;
       document.getElementById('svg-val-branch').textContent   = ctx.signals.Branch.val;
       document.getElementById('svg-val-memread').textContent  = ctx.signals.MemRead.val;
@@ -1880,13 +1880,12 @@
       document.getElementById('svg-val-alusrc').textContent   = ctx.signals.ALUSrc.val;
       document.getElementById('svg-val-regwrite').textContent = ctx.signals.RegWrite.val;
       document.getElementById('svg-val-aluctrl').textContent  = ctx.signals.ALUCtrl.val;
-      document.getElementById('svg-val-pcsrc').textContent    = ctx.signals.PCSrc.val;
 
       // Update selector pin entry numbers on all Muxes & AND gate
       document.getElementById('sel-val-reg2').textContent      = ctx.signals.Reg2Loc.val;
       document.getElementById('sel-val-alusrc').textContent    = ctx.signals.ALUSrc.val;
       document.getElementById('sel-val-memtoreg').textContent  = ctx.signals.MemtoReg.val;
-      document.getElementById('sel-val-pcsrc-pin').textContent = ctx.signals.PCSrc.val;
+      document.getElementById('sel-val-pcsrc-pin').textContent = ctx.nextPcSel;
       document.getElementById('sel-val-branch-in').textContent = ctx.signals.Branch.val;
       document.getElementById('sel-val-zero-in').textContent   = String(ctx.zeroFlag);
 
@@ -1950,7 +1949,7 @@
       updateMuxPinHighlight('mux-reg2-pin0', 'mux-reg2-pin1', ctx.signals.Reg2Loc.val, false);
       updateMuxPinHighlight('mux-alusrc-pin0', 'mux-alusrc-pin1', ctx.signals.ALUSrc.val, false);
       updateMuxPinHighlight('mux-memtoreg-pin0', 'mux-memtoreg-pin1', ctx.signals.MemtoReg.val, false);
-      updateMuxPinHighlight('mux-pcsrc-pin0', 'mux-pcsrc-pin1', ctx.signals.PCSrc.val, false);
+      updateMuxPinHighlight('mux-pcsrc-pin0', 'mux-pcsrc-pin1', ctx.nextPcSel, false);
 
       function activateComp(id, isCtrl = false) {
         const el = document.getElementById(id);
@@ -1997,7 +1996,7 @@
             `IR  ← Instruction_memory[PC=${ctx.pc}]`,
             `PC4 ← PC + 4 = ${ctx.pcPlus4}`
           ];
-          relevantSignals = ['PCSrc'];
+          relevantSignals = ['Next-PC Mux (Branch ∧ Zero)'];
         }
       }
 
@@ -2135,12 +2134,12 @@
         activateComp('comp-branch-gates', true);
         activateSelectorBadge('sel-badge-and');
         activateSelectorBadge('sel-badge-pcsrc');
-        updateMuxPinHighlight('mux-pcsrc-pin0', 'mux-pcsrc-pin1', ctx.signals.PCSrc.val, true);
+        updateMuxPinHighlight('mux-pcsrc-pin0', 'mux-pcsrc-pin1', ctx.nextPcSel, true);
         activateDataWire('wire-pcmux-pc');
         activateCtrlWire('cwire-branch');
         activateCtrlWire('cwire-zero');
         activateCtrlWire('cwire-pcsrc');
-        if (ctx.signals.PCSrc.val === '1') {
+        if (ctx.nextPcSel === '1') {
           activateDataWire('wire-branchadd-pcmux');
         } else {
           activateDataWire('wire-add4-pcmux');
@@ -2166,13 +2165,13 @@
           stepBadge = 'STEP 5 OF 5 • WRITE BACK & PC UPDATE (WB)';
           stepTitle = '5. Register Write-Back & Next PC Update';
           stepDesc = ctx.signals.RegWrite.val === '1'
-            ? `MemtoReg=${ctx.signals.MemtoReg.val} sends ${ctx.wbData} to Registers Write data, and RegWrite=1 saves it into X${ctx.rd}. PCSrc=${ctx.signals.PCSrc.val} updates PC to ${ctx.signals.PCSrc.val === '1' ? ctx.branchTarget : ctx.pcPlus4}.`
-            : `RegWrite=0 (no register modified). PCSrc=${ctx.signals.PCSrc.val} loads ${ctx.signals.PCSrc.val === '1' ? 'Branch Target (' + ctx.branchTarget + ')' : 'PC + 4 (' + ctx.pcPlus4 + ')'} into PC.`;
+            ? `MemtoReg=${ctx.signals.MemtoReg.val} sends ${ctx.wbData} to Registers Write data, and RegWrite=1 saves it into X${ctx.rd}. The AND gate (Branch ∧ Zero = ${ctx.nextPcSel}) updates PC to ${ctx.nextPcSel === '1' ? ctx.branchTarget : ctx.pcPlus4}.`
+            : `RegWrite=0 (no register modified). The AND gate (Branch ∧ Zero = ${ctx.nextPcSel}) loads ${ctx.nextPcSel === '1' ? 'Branch Target (' + ctx.branchTarget + ')' : 'PC + 4 (' + ctx.pcPlus4 + ')'} into PC.`;
           rtlLines = [
             ctx.signals.RegWrite.val === '1' ? `Registers[X${ctx.rd}] ← ${ctx.wbData}  (RegWrite=1, MemtoReg=${ctx.signals.MemtoReg.val})` : `// RegWrite = 0 (No register write-back)`,
-            `PC ← ${ctx.signals.PCSrc.val === '1' ? ctx.branchTarget : ctx.pcPlus4}  (PCSrc=${ctx.signals.PCSrc.val})`
+            `PC ← ${ctx.nextPcSel === '1' ? ctx.branchTarget : ctx.pcPlus4}  (Branch ∧ Zero = ${ctx.nextPcSel})`
           ];
-          relevantSignals = ['MemtoReg', 'RegWrite', 'PCSrc'];
+          relevantSignals = ['MemtoReg', 'RegWrite', 'Next-PC Mux (Branch ∧ Zero)'];
         }
       }
 
@@ -2185,7 +2184,7 @@
           `2. ID : Rn=X${ctx.rn} (${ctx.rd1Val}), Reg2 (${ctx.rd2Val}), Imm=${ctx.imm}`,
           `3. EX : ALU result = ${ctx.aluRes} (Zero=${ctx.zeroFlag})`,
           `4. MEM: MemRead=${ctx.signals.MemRead.val}, MemWrite=${ctx.signals.MemWrite.val}`,
-          `5. WB : RegWrite=${ctx.signals.RegWrite.val}, Next PC=${ctx.signals.PCSrc.val === '1' ? ctx.branchTarget : ctx.pcPlus4}`
+          `5. WB : RegWrite=${ctx.signals.RegWrite.val}, Next PC=${ctx.nextPcSel === '1' ? ctx.branchTarget : ctx.pcPlus4}`
         ];
         relevantSignals = Object.keys(ctx.signals);
       }
