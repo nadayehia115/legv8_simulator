@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEGv8 Architecture Simulator — Week 8 & Week 10</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and schematic transitions */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .wire-active-data {
+      stroke: #f59e0b !important; /* Amber-500 */
+      stroke-width: 3px !important;
+      stroke-dasharray: 8 4;
+      animation: dashFlow 0.75s linear infinite;
+    }
+    .wire-active-ctrl {
+      stroke: #38bdf8 !important; /* Sky-400 */
+      stroke-width: 2.5px !important;
+      stroke-dasharray: 6 4;
+      animation: dashFlow 0.9s linear infinite;
+    }
+    .wire-dim {
+      opacity: 0.18;
+      transition: opacity 0.25s ease;
+    }
+    .comp-box {
+      transition: opacity 0.25s ease;
+    }
+    /* High-contrast active component styling: dark tinted interior + crisp colored border + razor-sharp text */
+    .comp-active rect,
+    .comp-active polygon,
+    .comp-active ellipse,
+    .comp-active path {
+      fill: #1f1a10 !important;
+      stroke: #f59e0b !important;
+      stroke-width: 3px !important;
+    }
+    .comp-active text {
+      fill: #ffffff !important;
+    }
+    .comp-active .pin-lbl {
+      fill: #fde68a !important;
+    }
+
+    .comp-ctrl-active rect,
+    .comp-ctrl-active polygon,
+    .comp-ctrl-active ellipse,
+    .comp-ctrl-active path {
+      fill: #0c1d33 !important;
+      stroke: #38bdf8 !important;
+      stroke-width: 3px !important;
+    }
+    .comp-ctrl-active text {
+      fill: #ffffff !important;
+    }
+    .comp-dim {
+      opacity: 0.22;
+    }
+    /* Highlighted selected Mux pin (0 or 1) */
+    .mux-pin-chosen {
+      fill: #38bdf8 !important;
+      font-size: 11.5px !important;
+      font-weight: 900 !important;
+    }
+    .mux-pin-unchosen {
+      fill: #64748b !important;
+      opacity: 0.45;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800/90 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white font-bold shadow-md">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">ARM LEGv8 Architecture Lab</h1>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">ECE4206 • Ch 2 &amp; Ch 4</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Visual Instruction Converter &amp; Single-Cycle Processor Simulator</p>
+        </div>
+      </div>
+
+      <!-- Module Tabs -->
+      <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+        <button id="tab-btn-w8" onclick="switchTab('w8')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+          Week 8: Instruction Encoding &amp; Conversion
+        </button>
+        <button id="tab-btn-w10" onclick="switchTab('w10')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Week 10 &amp; 11: Single-Cycle Datapath Simulator
+        </button>
+      </div>
+
+      <!-- Truth Tables & Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTruthTablesModal()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-xs font-bold transition cursor-pointer">
+          Week 11 Truth Tables
+        </button>
+        <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="theme-icon-moon" class="w-5 h-5 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Notification Banner (Replaces alert()) -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-md px-4 py-3 rounded-xl shadow-2xl border border-rose-500/40 bg-slate-900 text-white text-xs sm:text-sm flex items-center gap-3">
+    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+    <span id="toast-msg">Message</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: WEEK 8 — CLEAN, FOCUSED INSTRUCTION CONVERSION SIMULATOR       -->
+  <!-- ===================================================================== -->
+  <main id="panel-w8" class="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+
+    <!-- Step 1 Card: Input & Lecture Presets -->
+    <section class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">Step 1 • Input Instruction</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">LEGv8 Assembly ↔ Machine Code Converter</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Enter an assembly line or paste 32-bit Hex/Binary to see every field translated step by step.</p>
+        </div>
+
+        <!-- Direction Switch -->
+        <div class="flex rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold">
+          <button id="w8-dir-asm" onclick="setW8Direction('asm')" class="px-4 py-2 rounded-lg bg-indigo-600 text-white transition">Assembly → Machine</button>
+          <button id="w8-dir-bin" onclick="setW8Direction('bin')" class="px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition">Hex/Binary → Assembly</button>
+        </div>
+      </div>
+
+      <!-- Assembly Input Mode -->
+      <div id="w8-asm-box" class="space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="w8-asm-input" type="text" value="ADD X9, X20, X21" placeholder="e.g., ADD X9, X20, X21 or LDUR X1, [X2, #8]"
+            onkeydown="if(event.key==='Enter') convertFromAssembly()"
+            class="flex-1 font-mono text-base px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button onclick="convertFromAssembly()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+            Convert to Machine Code
+          </button>
+        </div>
+        <div id="w8-error-box" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5 font-mono"></div>
+      </div>
+
+      <!-- Machine Code Input Mode -->
+      <div id="w8-bin-box" class="hidden space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="w8-machine-input" type="text" value="8B150289" placeholder="e.g., 0x8B150289 or 32-bit binary string"
+            onkeydown="if(event.key==='Enter') convertFromMachine()"
+            class="flex-1 font-mono text-base px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <button onclick="convertFromMachine()" class="px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+            Decode to Assembly
+          </button>
+        </div>
+        <div id="w8-bin-error-box" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5 font-mono"></div>
+      </div>
+
+      <!-- Clean Lecture Examples Row -->
+      <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-slate-400">Lecture Examples (Click any card to load &amp; inspect format):</span>
+          <span class="text-slate-500 font-mono">Special Regs: XZR = X31 (11111), SP = X28, LR = X30</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- R-Type Arithmetic -->
+          <button onclick="loadW8Preset('ADD X9, X20, X21')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-indigo-500/10 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
+            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">ADD X9, X20, X21</div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">R-Type (Arithmetic)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUB, AND, ORR, EOR</span> (11-5-6-5-5 bits)
+            </p>
+          </button>
+
+          <!-- D-Type Load -->
+          <button onclick="loadW8Preset('LDUR X1, [X2, #8]')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
+            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">LDUR X1, [X2, #8]</div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">D-Type (Load)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">STUR</span> (11-9-2-5-5 bits)
+            </p>
+          </button>
+
+          <!-- D-Type Store -->
+          <button onclick="loadW8Preset('STUR X9, [X10, #240]')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
+            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">STUR X9, [X10, #240]</div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">D-Type (Store)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">LDUR</span> (11-9-2-5-5 bits)
+            </p>
+          </button>
+
+          <!-- I-Type Immediate -->
+          <button onclick="loadW8Preset('ADDI X9, X9, #1')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-cyan-500/10 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
+            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">ADDI X9, X9, #1</div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">I-Type (Immediate)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUBI, ANDI, ORRI, EORI</span> (10-12-5-5 bits)
+            </p>
+          </button>
+
+          <!-- R-Type Shift -->
+          <button onclick="loadW8Preset('LSL X11, X19, #4')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-amber-500/10 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
+            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">LSL X11, X19, #4</div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">R-Type (Shift)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">LSR</span> (uses 6-bit <span class="font-mono">shamt</span>, <span class="font-mono">Rm=0</span>)
+            </p>
+          </button>
+
+          <!-- CB-Type Conditional Branch -->
+          <button onclick="loadW8Preset('CBZ X1, #3')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-rose-500/10 border border-slate-200 dark:border-slate-800 hover:border-rose-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
+            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">CBZ X1, #3</div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">CB-Type (Cond. Branch)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">CBNZ</span> (8-bit op, 19-bit offset, 5-bit Rt)
+            </p>
+          </button>
+
+          <!-- B-Type Unconditional Branch -->
+          <button onclick="loadW8Preset('B 10000')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-purple-500/10 border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 transition flex flex-col justify-between gap-2 cursor-pointer sm:col-span-2 lg:col-span-2">
+            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">B 10000</div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30">B-Type (Uncond. Branch)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">BL</span> (Branch with Link) — 6-bit opcode + 26-bit PC-relative address
+            </p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2 Card: Visual Field Breakdown & 32-Bit Strip -->
+    <section class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-8">
+      <!-- Header Summary -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-500">Step 2 • Bit Field Breakdown</span>
+            <span id="w8-format-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">R-Format</span>
+          </div>
+          <h3 id="w8-decoded-asm" class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">ADD X9, X20, X21</h3>
+          <p id="w8-format-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">R-Type Instruction Format (32 bits): opcode (11) | Rm (5) | shamt (6) | Rn (5) | Rd (5)</p>
+          <p id="w8-siblings-banner" class="text-xs text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 rounded-lg px-3 py-1.5 inline-block">
+            <strong>Format Family:</strong> R-Type (Arithmetic) — Works identically to <span class="font-mono font-semibold">SUB, AND, ORR, EOR</span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">32-Bit Hexadecimal</div>
+            <div id="w8-hex-final" class="font-mono font-extrabold text-lg sm:text-xl text-indigo-400 tracking-wider">0x8B150289</div>
+          </div>
+          <button onclick="copyHexOutput()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Copy Hex</button>
+          <button onclick="sendToDatapathSim()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+            Simulate in Datapath →
+          </button>
+        </div>
+      </div>
+
+      <!-- Field Cards (Decimal -> Binary per field) -->
+      <div id="w8-fields-container" class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Interactive 32-Bit Grid (Bits 31 down to 0) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold uppercase tracking-wider text-slate-400">32-Bit Instruction Word (Click any bit to flip 0 ↔ 1)</span>
+          <span class="font-mono text-slate-500">MSB [31] ────────────────────────► LSB [0]</span>
+        </div>
+        <div class="overflow-x-auto pb-1">
+          <div id="w8-bit-grid" class="min-w-[820px] grid gap-0.5 font-mono text-center select-none" style="grid-template-columns: repeat(32, minmax(0, 1fr));">
+            <!-- 32 bit cells populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: 4-Bit Nibble Grouping -> Hexadecimal Conversion -->
+      <div class="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Step 3 • Binary to Hexadecimal Grouping</span>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Group the 32 bits into eight 4-bit nibbles from left to right to obtain the 8-digit hexadecimal machine word.</p>
+        </div>
+
+        <!-- 8 Nibbles Visual Row -->
+        <div id="w8-nibbles-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Concise Summary Box -->
+        <div id="w8-explanation-box" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 text-xs sm:text-sm space-y-1.5 leading-relaxed text-slate-700 dark:text-slate-300">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Instruction Set Reference -->
+    <details class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+      <summary class="text-sm font-bold text-slate-900 dark:text-white cursor-pointer select-none flex items-center justify-between">
+        <span>Supported LEGv8 Instruction Formats &amp; Opcodes (Week 8 Reference)</span>
+        <span class="text-xs text-slate-400 font-normal">Click to expand / collapse</span>
+      </summary>
+      <div class="overflow-x-auto mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <table class="w-full text-left border-collapse text-xs font-mono">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400">
+              <th class="py-2 px-3">Instruction</th>
+              <th class="py-2 px-3">Format</th>
+              <th class="py-2 px-3">Opcode (Dec)</th>
+              <th class="py-2 px-3">Opcode (Bin)</th>
+              <th class="py-2 px-3">Bit Field Partitioning (32 bits)</th>
+              <th class="py-2 px-3">Syntax Example</th>
+            </tr>
+          </thead>
+          <tbody id="w8-ref-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: WEEK 10 & 11 — SINGLE-CYCLE DATAPATH & CONTROL SIMULATOR       -->
+  <!-- ===================================================================== -->
+  <main id="panel-w10" class="hidden flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+
+    <!-- Top Control Bar: Instruction Selector & 5-Stage Stepper -->
+    <section class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 text-xs rounded-md bg-amber-500/15 text-amber-400 font-mono font-bold">Week 10 &amp; 11 • Ch 4</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Single-Cycle Datapath Step-by-Step Simulator</h2>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Select an instruction from Week 10/11 and click through each stage to highlight active hardware and control signals.</p>
+        </div>
+
+        <!-- Instruction Presets, Custom Input & Reference Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="w10-preset-select" onchange="loadW10Preset(this.value)" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <optgroup label="Week 10 & 11: R-Format Arithmetic">
+              <option value="ADD X1, X2, X3">W10 Slide 8: ADD X1, X2, X3</option>
+              <option value="SUB X4, X2, X3">W11 Slide 17: SUB X4, X2, X3</option>
+              <option value="AND X5, X2, X3">W11 Slide 17: AND X5, X2, X3</option>
+              <option value="ORR X6, X2, X3">W11 Slide 17: ORR X6, X2, X3</option>
+            </optgroup>
+            <optgroup label="Week 11: D-Format Load & Store">
+              <option value="LDUR X1, [X2, #8]">W11 Slide 7–8: LDUR X1, [X2, #8]</option>
+              <option value="STUR X1, [X2, #8]">W11 Slide 20: STUR X1, [X2, #8]</option>
+            </optgroup>
+            <optgroup label="Week 11: Conditional Branch (CBZ)">
+              <option value="CBZ X1, #3">W11 Slide 13–14: CBZ X1, #3 (Taken: X1=0)</option>
+              <option value="CBZ X2, #3">W11 Slide 13: CBZ X2, #3 (Not Taken: X2≠0)</option>
+            </optgroup>
+          </select>
+
+          <div class="flex items-center gap-1.5">
+            <input id="w10-custom-asm" type="text" value="ADD X1, X2, X3" placeholder="ADD, SUB, AND, ORR, LDUR, STUR, CBZ"
+              onkeydown="if(event.key==='Enter') applyW10CustomInstruction()"
+              class="w-44 sm:w-52 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button onclick="applyW10CustomInstruction()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+              Load
+            </button>
+          </div>
+
+          <button onclick="toggleRegEditor()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+            Registers &amp; Mem
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Register & Memory Values Editor -->
+      <div id="w10-reg-editor" class="hidden pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs font-mono">
+        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <label class="text-slate-400 block">PC (Dec)</label>
+          <input type="number" id="reg-PC" value="100" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-amber-400 focus:outline-none">
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <label class="text-slate-400 block">X1 (CBZ=0 / Dst)</label>
+          <input type="number" id="reg-X1" value="0" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-emerald-400 focus:outline-none">
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <label class="text-slate-400 block">X2 (Src / Base)</label>
+          <input type="number" id="reg-X2" value="200" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-cyan-400 focus:outline-none">
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <label class="text-slate-400 block">X3 (Src 2)</label>
+          <input type="number" id="reg-X3" value="16" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-cyan-400 focus:outline-none">
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <label class="text-slate-400 block">X9</label>
+          <input type="number" id="reg-X9" value="99" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-cyan-400 focus:outline-none">
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <label class="text-slate-400 block">X10</label>
+          <input type="number" id="reg-X10" value="1000" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-cyan-400 focus:outline-none">
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <label class="text-slate-400 block">Mem[Addr]</label>
+          <input type="number" id="mem-val" value="99" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-rose-400 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- 5-Stage Step Selector Bar -->
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="w10-binary-banner" class="font-mono text-xs sm:text-sm font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 rounded-xl">
+            ADD X1, X2, X3 • Hex: 0x8B030041
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="prevW10Step()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold transition cursor-pointer">← Prev</button>
+            <button onclick="nextW10Step()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">Next Step →</button>
+            <button id="step-btn-0" onclick="setW10Step(0)" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold cursor-pointer">Full Cycle</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <button id="step-btn-1" onclick="setW10Step(1)" class="step-card text-left p-3 rounded-xl border-2 border-amber-500 bg-amber-500/15 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">
+            <div class="text-[10px] font-mono font-bold text-amber-400">STEP 1 • IF</div>
+            <div class="text-xs font-extrabold mt-0.5">Instruction Fetch</div>
+          </button>
+          <button id="step-btn-2" onclick="setW10Step(2)" class="step-card text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-400 transition cursor-pointer">
+            <div class="text-[10px] font-mono font-bold text-sky-400">STEP 2 • ID</div>
+            <div class="text-xs font-extrabold mt-0.5">Decode &amp; Reg Read</div>
+          </button>
+          <button id="step-btn-3" onclick="setW10Step(3)" class="step-card text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-400 transition cursor-pointer">
+            <div class="text-[10px] font-mono font-bold text-amber-400">STEP 3 • EX</div>
+            <div class="text-xs font-extrabold mt-0.5">ALU Execution</div>
+          </button>
+          <button id="step-btn-4" onclick="setW10Step(4)" class="step-card text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-400 transition cursor-pointer">
+            <div class="text-[10px] font-mono font-bold text-rose-400">STEP 4 • MEM</div>
+            <div class="text-xs font-extrabold mt-0.5">Memory Access</div>
+          </button>
+          <button id="step-btn-5" onclick="setW10Step(5)" class="step-card text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-400 transition cursor-pointer">
+            <div class="text-[10px] font-mono font-bold text-emerald-400">STEP 5 • WB</div>
+            <div class="text-xs font-extrabold mt-0.5">Write Back &amp; PC</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive SVG Canvas matching exact Chapter 4 Datapath with Control -->
+      <div class="w-full overflow-x-auto rounded-xl bg-slate-100 dark:bg-[#090e1a] border border-slate-200 dark:border-slate-800/90 p-2">
+        <svg id="datapath-svg" viewBox="0 0 1120 680" class="w-full h-auto min-w-[840px] select-none font-sans">
+          <defs>
+            <marker id="arrow-data" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+            </marker>
+            <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+            <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+          </defs>
+
+          <!-- ==================== WIRES (EXACT TEXTBOOK DATA PATHS) ==================== -->
+          <!-- PC output & splits -->
+          <path id="wire-pc-out" d="M 78 365 L 104 365" stroke="#64748b" stroke-width="2" fill="none" />
+          <circle cx="104" cy="365" r="3" fill="#94a3b8" />
+          <path id="wire-pc-imem" d="M 104 365 L 130 365" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <path id="wire-pc-add4" d="M 104 365 L 104 92 L 160 92" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <circle cx="104" cy="210" r="3" fill="#94a3b8" />
+          <path id="wire-pc-branchadd" d="M 104 210 L 725 210" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Constant 4 to PC+4 Adder -->
+          <path id="wire-const4-add4" d="M 132 142 L 160 142" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <text x="118" y="146" fill="#94a3b8" font-size="12" font-weight="bold">4</text>
+
+          <!-- PC+4 Adder output to top-right PCSrc Mux (0) -->
+          <path id="wire-add4-pcmux" d="M 220 117 L 975 117" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Instruction Memory Output Bus & Junction Splits -->
+          <path id="wire-imem-bus" d="M 245 415 L 272 415" stroke="#64748b" stroke-width="2.5" fill="none" />
+          <circle cx="272" cy="415" r="3.2" fill="#94a3b8" />
+
+          <!-- Branch up to Instruction [31-21] -> Control & Instruction [9-5] -> Read register 1 -->
+          <path id="wire-instr-up" d="M 272 415 L 272 252 L 395 252" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <circle cx="272" cy="355" r="3" fill="#94a3b8" />
+          <path id="wire-instr-rn" d="M 272 355 L 448 355" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Instruction [20-16] -> Pre-register Mux input 0 -->
+          <circle cx="272" cy="390" r="3" fill="#94a3b8" />
+          <path id="wire-instr-rm" d="M 272 390 L 372 390" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Instruction [4-0] -> Write register AND splits up to Pre-register Mux input 1 -->
+          <circle cx="272" cy="458" r="3" fill="#94a3b8" />
+          <path id="wire-instr-rd-wreg" d="M 272 458 L 448 458" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <circle cx="348" cy="458" r="3" fill="#94a3b8" />
+          <path id="wire-instr-rd-mux" d="M 348 458 L 348 426 L 372 426" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Pre-register Mux output -> Read register 2 -->
+          <path id="wire-reg2mux-reg" d="M 406 408 L 448 408" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Instruction [31-0] down to Sign-extend (/32) and Instruction [31-21] to ALU control -->
+          <path id="wire-instr-lower" d="M 272 415 L 272 560 L 478 560" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <circle cx="442" cy="560" r="3" fill="#94a3b8" />
+          <path id="wire-instr-aluctrl" d="M 442 560 L 442 618 L 656 618" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <!-- / 32 slash annotation -->
+          <line x1="454" y1="566" x2="462" y2="554" stroke="#94a3b8" stroke-width="1.8" />
+          <text x="458" y="551" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">32</text>
+
+          <!-- Registers Read data 1 & Read data 2 -->
+          <path id="wire-rd1-alu" d="M 578 372 L 690 372" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <path id="wire-rd2-split" d="M 578 442 L 614 442" stroke="#64748b" stroke-width="2" fill="none" />
+          <circle cx="614" cy="442" r="3" fill="#94a3b8" />
+          <path id="wire-rd2-alumux" d="M 614 442 L 642 442" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <path id="wire-rd2-dmem" d="M 614 442 L 614 522 L 820 522" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Sign-extend output (/64) -> Pre-ALU Mux (1) AND Shift left 2 -->
+          <path id="wire-se-out" d="M 548 560 L 602 560" stroke="#64748b" stroke-width="2" fill="none" />
+          <!-- / 64 slash annotation -->
+          <line x1="562" y1="566" x2="570" y2="554" stroke="#94a3b8" stroke-width="1.8" />
+          <text x="566" y="551" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">64</text>
+          <circle cx="602" cy="476" r="3" fill="#94a3b8" />
+          <path id="wire-se-alumux" d="M 602 560 L 602 476 L 642 476" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <path id="wire-se-shift" d="M 602 476 L 602 260 L 626 260" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Shift left 2 -> Branch target Add -> Top-right PCSrc Mux (1) -->
+          <path id="wire-shift-branchadd" d="M 684 260 L 725 260" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <path id="wire-branchadd-pcmux" d="M 785 235 L 948 235 L 948 153 L 975 153" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Pre-ALU Mux -> Main ALU -->
+          <path id="wire-alumux-alu" d="M 676 459 L 690 459" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Main ALU Result -> Data memory Address AND Rightmost Mux (0) -->
+          <path id="wire-alu-out" d="M 770 426 L 796 426" stroke="#64748b" stroke-width="2" fill="none" />
+          <circle cx="796" cy="426" r="3" fill="#94a3b8" />
+          <path id="wire-alu-dmem" d="M 796 426 L 820 426" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+          <path id="wire-alu-memmux" d="M 796 426 L 796 558 L 958 558 L 958 478 L 975 478" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Data memory Read data -> Rightmost Mux (1) -->
+          <path id="wire-dmem-memmux" d="M 940 440 L 975 440" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Rightmost MemtoReg Mux -> Bottom Write-Back loop -> Registers Write data -->
+          <path id="wire-wb-bus" d="M 1010 459 L 1032 459 L 1032 652 L 424 652 L 424 495 L 448 495" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- Top-right PCSrc Mux -> Top loop back to PC -->
+          <path id="wire-pcmux-pc" d="M 1011 135 L 1068 135 L 1068 32 L 20 32 L 20 365 L 38 365" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow-gray)" />
+
+          <!-- ==================== EXACT 8 CONTROL WIRES (BLUE, MATCHING TEXTBOOK) ==================== -->
+          <!-- 1. Reg2Loc: exits top-right of Control, goes UP, LEFT across top, DOWN between IMem & Regs, RIGHT into bottom of pre-reg Mux -->
+          <path id="cwire-reg2loc" d="M 476 206 L 496 206 L 496 168 L 260 168 L 260 448 L 390 448 L 390 436" stroke="#0284c7" stroke-width="1.8" fill="none" />
+
+          <!-- 2. Branch: goes RIGHT into top input of AND gate -->
+          <path id="cwire-branch" d="M 488 221 L 866 221 L 866 322 L 892 322" stroke="#0284c7" stroke-width="1.8" fill="none" />
+          <!-- ALU Zero -> bottom input of AND gate -->
+          <path id="cwire-zero" d="M 770 396 L 845 396 L 845 338 L 892 338" stroke="#0284c7" stroke-width="1.8" fill="none" />
+          <!-- AND gate output (PCSrc) -> bottom of top-right PCSrc Mux -->
+          <path id="cwire-pcsrc" d="M 926 330 L 993 330 L 993 166" stroke="#0284c7" stroke-width="1.8" fill="none" />
+
+          <!-- 3. MemRead: goes all the way RIGHT past Data memory, DOWN along right side, loops LEFT into bottom of Data memory -->
+          <path id="cwire-memread" d="M 494 236 L 1052 236 L 1052 578 L 880 578 L 880 540" stroke="#0284c7" stroke-width="1.8" fill="none" />
+
+          <!-- 4. MemtoReg: goes RIGHT and DOWN into top of rightmost Mux -->
+          <path id="cwire-memtoreg" d="M 496 251 L 992 251 L 992 428" stroke="#0284c7" stroke-width="1.8" fill="none" />
+
+          <!-- 5. ALUOp: goes RIGHT, turns DOWN between Registers & ALU, goes all the way down into bottom of ALU control -->
+          <path id="cwire-aluop" d="M 495 266 L 590 266 L 590 642 L 690 642 L 690 626" stroke="#0284c7" stroke-width="2.4" fill="none" />
+
+          <!-- 6. MemWrite: goes RIGHT and DOWN into top of Data memory -->
+          <path id="cwire-memwrite" d="M 492 281 L 880 281 L 880 395" stroke="#0284c7" stroke-width="1.8" fill="none" />
+
+          <!-- 7. ALUSrc: goes RIGHT and DOWN into top of pre-ALU Mux -->
+          <path id="cwire-alusrc" d="M 484 296 L 659 296 L 659 430" stroke="#0284c7" stroke-width="1.8" fill="none" />
+
+          <!-- 8. RegWrite: exits bottom-right of Control and goes directly DOWN into top of Registers -->
+          <path id="cwire-regwrite" d="M 472 310 L 512 310 L 512 335" stroke="#0284c7" stroke-width="1.8" fill="none" />
+
+          <!-- ALU control output -> bottom of Main ALU -->
+          <path id="cwire-aluctrl-alu" d="M 718 602 L 732 602 L 732 484" stroke="#0284c7" stroke-width="2.4" fill="none" />
+
+          <!-- ==================== HARDWARE BLOCKS ==================== -->
+          <!-- PC Box -->
+          <g id="comp-pc" class="comp-box">
+            <rect x="38" y="325" width="40" height="80" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text x="58" y="370" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">PC</text>
+          </g>
+
+          <!-- PC + 4 Adder -->
+          <g id="comp-add4" class="comp-box">
+            <polygon points="160,72 220,97 220,137 160,162 160,127 175,117 160,107" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text x="193" y="121" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Add</text>
+          </g>
+
+          <!-- Instruction Memory -->
+          <g id="comp-imem" class="comp-box">
+            <rect x="130" y="345" width="115" height="125" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text class="pin-lbl" x="140" y="366" fill="#94a3b8" font-size="10">Read</text>
+            <text class="pin-lbl" x="140" y="378" fill="#94a3b8" font-size="10">address</text>
+            <text class="pin-lbl" x="236" y="411" fill="#94a3b8" font-size="10" text-anchor="end">Instruction</text>
+            <text class="pin-lbl" x="236" y="423" fill="#94a3b8" font-size="10" text-anchor="end">[31-0]</text>
+            <text x="188" y="446" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Instruction</text>
+            <text x="188" y="461" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">memory</text>
+          </g>
+
+          <!-- Main Control Unit (Oval) -->
+          <g id="comp-control" class="comp-box">
+            <ellipse cx="445" cy="252" rx="50" ry="66" fill="#0f172a" stroke="#0284c7" stroke-width="2.2" />
+            <text x="445" y="256" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Control</text>
+          </g>
+
+          <!-- Reg2Loc Mux (0 on top, 1 on bottom) -->
+          <g id="comp-mux-reg2" class="comp-box">
+            <rect x="372" y="380" width="34" height="56" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text id="mux-reg2-pin0" class="pin-lbl" x="389" y="394" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">0</text>
+            <text x="389" y="407" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">M</text>
+            <text x="389" y="416" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">u</text>
+            <text x="389" y="425" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">x</text>
+            <text id="mux-reg2-pin1" class="pin-lbl" x="389" y="434" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">1</text>
+          </g>
+          <!-- Selector value badge entering Reg2Loc Mux bottom -->
+          <g id="sel-badge-reg2" opacity="0.22">
+            <rect x="378" y="446" width="22" height="15" rx="4" fill="#0c1d33" stroke="#38bdf8" stroke-width="1.3" />
+            <text id="sel-val-reg2" x="389" y="457" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">0</text>
+          </g>
+
+          <!-- Registers File -->
+          <g id="comp-registers" class="comp-box">
+            <rect x="448" y="335" width="130" height="175" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text class="pin-lbl" x="456" y="355" fill="#94a3b8" font-size="10">Read</text>
+            <text class="pin-lbl" x="456" y="366" fill="#94a3b8" font-size="10">register 1</text>
+            <text class="pin-lbl" x="456" y="405" fill="#94a3b8" font-size="10">Read</text>
+            <text class="pin-lbl" x="456" y="416" fill="#94a3b8" font-size="10">register 2</text>
+            <text class="pin-lbl" x="456" y="454" fill="#94a3b8" font-size="10">Write</text>
+            <text class="pin-lbl" x="456" y="465" fill="#94a3b8" font-size="10">register</text>
+            <text class="pin-lbl" x="456" y="491" fill="#94a3b8" font-size="10">Write</text>
+            <text class="pin-lbl" x="456" y="502" fill="#94a3b8" font-size="10">data</text>
+            <text class="pin-lbl" x="570" y="369" fill="#94a3b8" font-size="10" text-anchor="end">Read</text>
+            <text class="pin-lbl" x="570" y="380" fill="#94a3b8" font-size="10" text-anchor="end">data 1</text>
+            <text class="pin-lbl" x="570" y="439" fill="#94a3b8" font-size="10" text-anchor="end">Read</text>
+            <text class="pin-lbl" x="570" y="450" fill="#94a3b8" font-size="10" text-anchor="end">data 2</text>
+            <text x="536" y="498" fill="#f8fafc" font-size="12.5" font-weight="bold" text-anchor="middle">Registers</text>
+          </g>
+
+          <!-- Sign-Extend -->
+          <g id="comp-signext" class="comp-box">
+            <ellipse cx="513" cy="560" rx="35" ry="30" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text x="513" y="557" fill="#f8fafc" font-size="10.5" font-weight="bold" text-anchor="middle">Sign-</text>
+            <text x="513" y="570" fill="#f8fafc" font-size="10.5" font-weight="bold" text-anchor="middle">extend</text>
+          </g>
+
+          <!-- Shift Left 2 -->
+          <g id="comp-shift2" class="comp-box">
+            <ellipse cx="655" cy="260" rx="29" ry="24" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text x="655" y="257" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">Shift</text>
+            <text x="655" y="269" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">left 2</text>
+          </g>
+
+          <!-- Branch Target Adder -->
+          <g id="comp-add-branch" class="comp-box">
+            <polygon points="725,190 785,215 785,255 725,280 725,245 740,235 725,225" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text x="745" y="239" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Add</text>
+            <text class="pin-lbl" x="780" y="229" fill="#94a3b8" font-size="9" text-anchor="end">ALU</text>
+            <text class="pin-lbl" x="780" y="240" fill="#94a3b8" font-size="9" text-anchor="end">result</text>
+          </g>
+
+          <!-- ALUSrc Mux (0 on top, 1 on bottom) -->
+          <g id="comp-mux-alusrc" class="comp-box">
+            <rect x="642" y="430" width="34" height="58" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text id="mux-alusrc-pin0" class="pin-lbl" x="659" y="444" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">0</text>
+            <text x="659" y="457" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">M</text>
+            <text x="659" y="466" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">u</text>
+            <text x="659" y="475" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">x</text>
+            <text id="mux-alusrc-pin1" class="pin-lbl" x="659" y="485" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">1</text>
+          </g>
+          <!-- Selector value badge entering ALUSrc Mux top -->
+          <g id="sel-badge-alusrc" opacity="0.22">
+            <rect x="648" y="408" width="22" height="15" rx="4" fill="#0c1d33" stroke="#38bdf8" stroke-width="1.3" />
+            <text id="sel-val-alusrc" x="659" y="419" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">0</text>
+          </g>
+
+          <!-- Main ALU -->
+          <g id="comp-alu" class="comp-box">
+            <polygon points="690,346 770,381 770,466 690,501 690,438 712,423 690,408" fill="#1e293b" stroke="#64748b" stroke-width="2.2" />
+            <text x="720" y="428" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">ALU</text>
+            <text class="pin-lbl" x="764" y="400" fill="#38bdf8" font-size="9.5" text-anchor="end">Zero</text>
+            <text class="pin-lbl" x="764" y="424" fill="#94a3b8" font-size="9.5" text-anchor="end">ALU</text>
+            <text class="pin-lbl" x="764" y="435" fill="#94a3b8" font-size="9.5" text-anchor="end">result</text>
+          </g>
+
+          <!-- ALU Control -->
+          <g id="comp-aluctrl" class="comp-box">
+            <ellipse cx="690" cy="602" rx="34" ry="24" fill="#0f172a" stroke="#0284c7" stroke-width="2" />
+            <text x="690" y="599" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">ALU</text>
+            <text x="690" y="611" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">control</text>
+          </g>
+
+          <!-- Data Memory -->
+          <g id="comp-dmem" class="comp-box">
+            <rect x="820" y="395" width="120" height="145" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text class="pin-lbl" x="828" y="430" fill="#94a3b8" font-size="10">Address</text>
+            <text class="pin-lbl" x="828" y="519" fill="#94a3b8" font-size="10">Write</text>
+            <text class="pin-lbl" x="828" y="530" fill="#94a3b8" font-size="10">data</text>
+            <text class="pin-lbl" x="932" y="437" fill="#94a3b8" font-size="10" text-anchor="end">Read</text>
+            <text class="pin-lbl" x="932" y="448" fill="#94a3b8" font-size="10" text-anchor="end">data</text>
+            <text x="904" y="516" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Data</text>
+            <text x="904" y="531" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">memory</text>
+          </g>
+
+          <!-- MemtoReg Mux (1 on top, 0 on bottom) -->
+          <g id="comp-mux-memtoreg" class="comp-box">
+            <rect x="975" y="428" width="35" height="62" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text id="mux-memtoreg-pin1" class="pin-lbl" x="992" y="442" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">1</text>
+            <text x="992" y="455" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">M</text>
+            <text x="992" y="464" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">u</text>
+            <text x="992" y="473" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">x</text>
+            <text id="mux-memtoreg-pin0" class="pin-lbl" x="992" y="485" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">0</text>
+          </g>
+          <!-- Selector value badge entering MemtoReg Mux top -->
+          <g id="sel-badge-memtoreg" opacity="0.22">
+            <rect x="981" y="406" width="22" height="15" rx="4" fill="#0c1d33" stroke="#38bdf8" stroke-width="1.3" />
+            <text id="sel-val-memtoreg" x="992" y="417" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">0</text>
+          </g>
+
+          <!-- Branch AND Gate (Branch & Zero -> PCSrc) -->
+          <g id="comp-branch-gates" class="comp-box">
+            <path d="M 892 315 L 910 315 A 15 15 0 0 1 910 345 L 892 345 Z" fill="#0f172a" stroke="#0284c7" stroke-width="2" />
+          </g>
+          <!-- Selector values entering AND gate (Branch & Zero) -->
+          <g id="sel-badge-and" opacity="0.22" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="bold">
+            <text id="sel-val-branch-in" x="886" y="324" fill="#38bdf8" text-anchor="end">0</text>
+            <text id="sel-val-zero-in" x="886" y="341" fill="#38bdf8" text-anchor="end">0</text>
+          </g>
+
+          <!-- PCSrc Mux (0 on top, 1 on bottom) -->
+          <g id="comp-mux-pcsrc" class="comp-box">
+            <rect x="975" y="104" width="36" height="62" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <text id="mux-pcsrc-pin0" class="pin-lbl" x="993" y="118" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">0</text>
+            <text x="993" y="131" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">M</text>
+            <text x="993" y="140" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">u</text>
+            <text x="993" y="149" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">x</text>
+            <text id="mux-pcsrc-pin1" class="pin-lbl" x="993" y="161" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">1</text>
+          </g>
+          <!-- Selector value badge entering PCSrc Mux bottom -->
+          <g id="sel-badge-pcsrc" opacity="0.22">
+            <rect x="982" y="172" width="22" height="15" rx="4" fill="#0c1d33" stroke="#38bdf8" stroke-width="1.3" />
+            <text id="sel-val-pcsrc-pin" x="993" y="183" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" text-anchor="middle">0</text>
+          </g>
+
+          <!-- ==================== EXACT 8 CONTROL SIGNAL LABELS ==================== -->
+          <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold">
+            <text x="502" y="203" fill="#38bdf8">Reg2Loc=<tspan id="svg-val-reg2loc">0</tspan></text>
+            <text x="502" y="218" fill="#38bdf8">Branch=<tspan id="svg-val-branch">0</tspan></text>
+            <text x="502" y="233" fill="#38bdf8">MemRead=<tspan id="svg-val-memread">0</tspan></text>
+            <text x="502" y="248" fill="#38bdf8">MemtoReg=<tspan id="svg-val-memtoreg">0</tspan></text>
+            <text x="502" y="263" fill="#38bdf8">ALUOp=<tspan id="svg-val-aluop">10</tspan></text>
+            <text x="502" y="278" fill="#38bdf8">MemWrite=<tspan id="svg-val-memwrite">0</tspan></text>
+            <text x="502" y="293" fill="#38bdf8">ALUSrc=<tspan id="svg-val-alusrc">0</tspan></text>
+            <text x="518" y="324" fill="#38bdf8">RegWrite=<tspan id="svg-val-regwrite">1</tspan></text>
+            <text x="740" y="544" fill="#38bdf8">ALUCtrl=<tspan id="svg-val-aluctrl">0010</tspan></text>
+            <text x="1002" y="326" fill="#38bdf8">PCSrc=<tspan id="svg-val-pcsrc">0</tspan></text>
+          </g>
+
+          <!-- ==================== LIVE DATA VALUE BADGES ON WIRES ==================== -->
+          <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold">
+            <rect x="28" y="298" width="60" height="18" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2" />
+            <text id="svg-data-pc" x="58" y="310" fill="#fde68a" text-anchor="middle">PC=100</text>
+
+            <rect x="236" y="94" width="76" height="18" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2" />
+            <text id="svg-data-pc4" x="274" y="106" fill="#fde68a" text-anchor="middle">PC+4=104</text>
+
+            <text id="svg-lbl-op" x="282" y="245" fill="#e2e8f0">Instruction [31–21]</text>
+            <text id="svg-lbl-rn" x="282" y="348" fill="#e2e8f0">[9-5]: X2</text>
+            <text id="svg-lbl-rm" x="282" y="384" fill="#e2e8f0">[20-16]: X3</text>
+            <text id="svg-lbl-rd" x="282" y="472" fill="#e2e8f0">[4-0]: X1</text>
+            <text x="282" y="553" fill="#94a3b8" font-size="9.5">Instruction [31–0]</text>
+            <text x="454" y="612" fill="#94a3b8" font-size="9.5">Instruction [31–21]</text>
+
+            <rect x="584" y="348" width="84" height="17" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2" />
+            <text id="svg-data-rd1" x="626" y="360" fill="#fde68a" text-anchor="middle">X2 = 200</text>
+
+            <rect x="584" y="410" width="84" height="17" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2" />
+            <text id="svg-data-rd2" x="626" y="422" fill="#fde68a" text-anchor="middle">X3 = 16</text>
+
+            <rect x="470" y="596" width="86" height="17" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2" />
+            <text id="svg-data-se" x="513" y="608" fill="#e2e8f0" text-anchor="middle">Imm = 0</text>
+
+            <rect x="774" y="370" width="90" height="18" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2" />
+            <text id="svg-data-alu" x="819" y="382" fill="#fde68a" text-anchor="middle">ALU = 216</text>
+
+            <rect x="830" y="553" width="110" height="18" rx="4" fill="#0f172a" stroke="#f43f5e" stroke-width="1.2" />
+            <text id="svg-data-mem" x="885" y="565" fill="#fda4af" text-anchor="middle">MemData = 99</text>
+
+            <rect x="700" y="643" width="110" height="18" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1.2" />
+            <text id="svg-data-wb" x="755" y="655" fill="#6ee7b7" text-anchor="middle">WB = 216</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Bottom Two-Column Spacious Cards: What Happens + Control Signals Rationale -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: What Happens in This Step (5 cols) -->
+      <div class="lg:col-span-5 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="w10-step-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono text-xs font-bold">STEP 1 OF 5 • IF</span>
+          <span id="w10-instr-type-tag" class="text-xs font-semibold text-slate-400">R-Format Instruction</span>
+        </div>
+        <h3 id="w10-step-title" class="text-lg font-extrabold text-slate-900 dark:text-white">1. Instruction Fetch &amp; PC Increment</h3>
+        <p id="w10-step-desc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          The 32-bit instruction is fetched from Instruction Memory at the address held in the Program Counter (PC), while the upper Adder simultaneously computes PC + 4.
+        </p>
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Register Transfer Operations (RTL)</div>
+          <div id="w10-rtl-box" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-cyan-600 dark:text-cyan-300 space-y-1.5">
+            <!-- Hardware Register Transfer Notation -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Control Signals & "WHY" Table (7 cols) -->
+      <div class="lg:col-span-7 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Control Signals &amp; Hardware Rationale (Why?)</h3>
+            <p class="text-xs text-slate-400">Highlighted cards show signals directly governing the current execution stage.</p>
+          </div>
+          <button onclick="toggleTruthTablesModal()" class="text-xs font-semibold text-sky-400 hover:underline">View Full Truth Tables →</button>
+        </div>
+        <div id="w10-signals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- WEEK 11 LECTURE REFERENCE MODAL (TRUTH TABLES & CONTROL EFFECTS)      -->
+    <!-- ===================================================================== -->
+  </main>
+
+  <div id="w11-truth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl max-w-5xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Week 11 Lecture Reference • Chapter 4 §4.4</span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Main Control Unit &amp; ALU Control Truth Tables</h3>
+          </div>
+          <button onclick="toggleTruthTablesModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">✕ Close</button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-8 text-xs">
+          <!-- Table 1: Main Control Unit Truth Table (Week 11 Slide 20) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">1. Main Control Unit Truth Table (Week 11 Slide 20)</h4>
+              <span class="text-slate-400">Active instruction row is highlighted</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-center font-mono border-collapse">
+                <thead class="bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-300">
+                  <tr>
+                    <th class="py-2.5 px-3 text-left">Signal Name</th>
+                    <th class="py-2.5 px-3" id="tt-col-R">R-format (ADD/SUB/AND/ORR)</th>
+                    <th class="py-2.5 px-3" id="tt-col-LDUR">LDUR (Load)</th>
+                    <th class="py-2.5 px-3" id="tt-col-STUR">STUR (Store)</th>
+                    <th class="py-2.5 px-3" id="tt-col-CBZ">CBZ (Cond Branch)</th>
+                  </tr>
+                </thead>
+                <tbody id="w11-control-truth-body" class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Table 2: ALU Control Encoding & Derivation (Week 11 Slides 16-17) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 space-y-2.5">
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">2. ALU Control Lines (Slide 16)</h4>
+              <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table class="w-full text-left font-mono border-collapse">
+                  <thead class="bg-slate-100 dark:bg-slate-900 text-slate-400">
+                    <tr>
+                      <th class="py-2 px-3">ALU Control</th>
+                      <th class="py-2 px-3">Function</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tr><td class="py-2 px-3 text-sky-400 font-bold">0000</td><td class="py-2 px-3">AND</td></tr>
+                    <tr><td class="py-2 px-3 text-sky-400 font-bold">0001</td><td class="py-2 px-3">OR</td></tr>
+                    <tr><td class="py-2 px-3 text-sky-400 font-bold">0010</td><td class="py-2 px-3">add</td></tr>
+                    <tr><td class="py-2 px-3 text-sky-400 font-bold">0110</td><td class="py-2 px-3">subtract</td></tr>
+                    <tr><td class="py-2 px-3 text-sky-400 font-bold">0111</td><td class="py-2 px-3">pass input b</td></tr>
+                    <tr><td class="py-2 px-3 text-sky-400 font-bold">1100</td><td class="py-2 px-3">NOR</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-2.5">
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">3. How ALUOp + Opcode Derives ALU Control (Slide 17)</h4>
+              <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table class="w-full text-left font-mono border-collapse">
+                  <thead class="bg-slate-100 dark:bg-slate-900 text-slate-400">
+                    <tr>
+                      <th class="py-2 px-3">Instruction</th>
+                      <th class="py-2 px-3">ALUOp</th>
+                      <th class="py-2 px-3">Operation</th>
+                      <th class="py-2 px-3">ALU Function</th>
+                      <th class="py-2 px-3">ALU Ctrl</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tr><td class="py-2 px-3 font-bold">LDUR</td><td class="py-2 px-3">00</td><td class="py-2 px-3">load register</td><td class="py-2 px-3">add</td><td class="py-2 px-3 text-emerald-400 font-bold">0010</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">STUR</td><td class="py-2 px-3">00</td><td class="py-2 px-3">store register</td><td class="py-2 px-3">add</td><td class="py-2 px-3 text-emerald-400 font-bold">0010</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">CBZ</td><td class="py-2 px-3">01</td><td class="py-2 px-3">branch on zero</td><td class="py-2 px-3">pass input b</td><td class="py-2 px-3 text-emerald-400 font-bold">0111</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">R-type</td><td class="py-2 px-3">10</td><td class="py-2 px-3">ADD (1112)</td><td class="py-2 px-3">add</td><td class="py-2 px-3 text-emerald-400 font-bold">0010</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">R-type</td><td class="py-2 px-3">10</td><td class="py-2 px-3">SUB (1624)</td><td class="py-2 px-3">subtract</td><td class="py-2 px-3 text-emerald-400 font-bold">0110</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">R-type</td><td class="py-2 px-3">10</td><td class="py-2 px-3">AND (1104)</td><td class="py-2 px-3">AND</td><td class="py-2 px-3 text-emerald-400 font-bold">0000</td></tr>
+                    <tr><td class="py-2 px-3 font-bold">R-type</td><td class="py-2 px-3">10</td><td class="py-2 px-3">ORR (1360)</td><td class="py-2 px-3">OR</td><td class="py-2 px-3 text-emerald-400 font-bold">0001</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table 3: Effect of Each Control Signal (Week 11 Slide 15) -->
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">4. Effect of Control Signals When Deasserted (0) vs. Asserted (1) (Slide 15)</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-100 dark:bg-slate-900 text-slate-400">
+                  <tr>
+                    <th class="py-2 px-3">Signal Name</th>
+                    <th class="py-2 px-3">Effect When Deasserted (0)</th>
+                    <th class="py-2 px-3">Effect When Asserted (1)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-600 dark:text-slate-300">
+              <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">Reg2Loc</td><td class="py-2 px-3">Read register 2 comes from Rm field (bits 20:16).</td><td class="py-2 px-3">Read register 2 comes from Rt field (bits 4:0).</td></tr>
+              <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">RegWrite</td><td class="py-2 px-3">None (no register is written).</td><td class="py-2 px-3">Register on Write register input is written with Write data.</td></tr>
+              <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">ALUSrc</td><td class="py-2 px-3">Second ALU operand comes from Read data 2.</td><td class="py-2 px-3">Second ALU operand is the 64-bit sign-extended offset.</td></tr>
+              <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">PCSrc</td><td class="py-2 px-3">PC is replaced by PC + 4.</td><td class="py-2 px-3">PC is replaced by the branch target adder output.</td></tr>
+              <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">MemRead</td><td class="py-2 px-3">None.</td><td class="py-2 px-3">Data memory at Address input is placed on Read data output.</td></tr>
+              <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">MemWrite</td><td class="py-2 px-3">None.</td><td class="py-2 px-3">Data memory at Address input is replaced by Write data input.</td></tr>
+              <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">MemtoReg</td><td class="py-2 px-3">Value fed to register Write data comes from the ALU.</td><td class="py-2 px-3">Value fed to register Write data comes from Data memory.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    // =========================================================================
+    // TAB & THEME MANAGEMENT
+    // =========================================================================
+    function switchTab(tab) {
+      const p8 = document.getElementById('panel-w8');
+      const p10 = document.getElementById('panel-w10');
+      const b8 = document.getElementById('tab-btn-w8');
+      const b10 = document.getElementById('tab-btn-w10');
+
+      if (tab === 'w8') {
+        p8.classList.remove('hidden');
+        p10.classList.add('hidden');
+        b8.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-sm";
+        b10.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+      } else {
+        p8.classList.add('hidden');
+        p10.classList.remove('hidden');
+        b10.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-amber-500 text-slate-950 shadow-sm";
+        b8.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+        renderW10();
+      }
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleTruthTablesModal() {
+      document.getElementById('w11-truth-modal').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-msg').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3500);
+    }
+
+    // =========================================================================
+    // WEEK 8: LEGV8 ISA ENCODING / DECODING ENGINE
+    // =========================================================================
+    const LEGV8_ISA = {
+      ADD:  { format: 'R',  opcode: 1112, opBits: 11, syntax: 'ADD X9, X20, X21',  desc: 'Add two registers: Rd = Rn + Rm', siblings: 'R-Type (Arithmetic) — Works like SUB, AND, ORR, EOR (11-5-6-5-5 bit layout)' },
+      SUB:  { format: 'R',  opcode: 1624, opBits: 11, syntax: 'SUB X1, X2, X3',    desc: 'Subtract registers: Rd = Rn - Rm', siblings: 'R-Type (Arithmetic) — Works like ADD, AND, ORR, EOR (11-5-6-5-5 bit layout)' },
+      AND:  { format: 'R',  opcode: 1104, opBits: 11, syntax: 'AND X1, X2, X3',    desc: 'Bitwise AND: Rd = Rn & Rm', siblings: 'R-Type (Arithmetic) — Works like ADD, SUB, ORR, EOR (11-5-6-5-5 bit layout)' },
+      ORR:  { format: 'R',  opcode: 1360, opBits: 11, syntax: 'ORR X1, X2, X3',    desc: 'Bitwise OR: Rd = Rn | Rm', siblings: 'R-Type (Arithmetic) — Works like ADD, SUB, AND, EOR (11-5-6-5-5 bit layout)' },
+      EOR:  { format: 'R',  opcode: 1872, opBits: 11, syntax: 'EOR X9, X10, X11',  desc: 'Bitwise XOR: Rd = Rn ^ Rm', siblings: 'R-Type (Arithmetic) — Works like ADD, SUB, AND, ORR (11-5-6-5-5 bit layout)' },
+      LSL:  { format: 'R_SHIFT', opcode: 1691, opBits: 11, syntax: 'LSL X11, X19, #4', desc: 'Logical Shift Left: Rd = Rn << shamt (Rm = 0)', siblings: 'R-Type (Shift) — Works like LSR (uses 6-bit shamt field with Rm = 0)' },
+      LSR:  { format: 'R_SHIFT', opcode: 1690, opBits: 11, syntax: 'LSR X11, X19, #4', desc: 'Logical Shift Right: Rd = Rn >>> shamt (Rm = 0)', siblings: 'R-Type (Shift) — Works like LSL (uses 6-bit shamt field with Rm = 0)' },
+
+      LDUR: { format: 'D',  opcode: 1986, opBits: 11, syntax: 'LDUR X1, [X2, #8]',   desc: 'Load Doubleword: Rt = Memory[Rn + offset]', siblings: 'D-Type (Load) — Works like STUR (11-9-2-5-5 bits)' },
+      STUR: { format: 'D',  opcode: 1984, opBits: 11, syntax: 'STUR X9, [X10, #240]', desc: 'Store Doubleword: Memory[Rn + offset] = Rt', siblings: 'D-Type (Store) — Works like LDUR (11-9-2-5-5 bits)' },
+
+      ADDI: { format: 'I',  opcode: 580,  opBits: 10, syntax: 'ADDI X9, X9, #1',   desc: 'Add Immediate: Rd = Rn + immediate', siblings: 'I-Type (Immediate) — Works like SUBI, ANDI, ORRI, EORI (10-12-5-5 bit layout)' },
+      SUBI: { format: 'I',  opcode: 836,  opBits: 10, syntax: 'SUBI X9, X9, #1',   desc: 'Subtract Immediate: Rd = Rn - immediate', siblings: 'I-Type (Immediate) — Works like ADDI, ANDI, ORRI, EORI (10-12-5-5 bit layout)' },
+      ANDI: { format: 'I',  opcode: 584,  opBits: 10, syntax: 'ANDI X9, X9, #15',  desc: 'AND Immediate: Rd = Rn & immediate', siblings: 'I-Type (Immediate) — Works like ADDI, SUBI, ORRI, EORI (10-12-5-5 bit layout)' },
+      ORRI: { format: 'I',  opcode: 712,  opBits: 10, syntax: 'ORRI X9, X9, #15',  desc: 'OR Immediate: Rd = Rn | immediate', siblings: 'I-Type (Immediate) — Works like ADDI, SUBI, ANDI, EORI (10-12-5-5 bit layout)' },
+      EORI: { format: 'I',  opcode: 968,  opBits: 10, syntax: 'EORI X9, X9, #15',  desc: 'XOR Immediate: Rd = Rn ^ immediate', siblings: 'I-Type (Immediate) — Works like ADDI, SUBI, ANDI, ORRI (10-12-5-5 bit layout)' },
+
+      B:    { format: 'B',  opcode: 5,    opBits: 6,  syntax: 'B 10000',           desc: 'Unconditional Branch: PC = PC + (address << 2)', siblings: 'B-Type (Unconditional Branch) — Works like BL (Branch with Link, 6-26 bit layout)' },
+
+      CBZ:  { format: 'CB', opcode: 180,  opBits: 8,  syntax: 'CBZ X1, #3',        desc: 'Compare & Branch on Zero: if (Rt == 0) branch', siblings: 'CB-Type (Conditional Branch) — Works like CBNZ (8-19-5 bit layout)' },
+      CBNZ: { format: 'CB', opcode: 181,  opBits: 8,  syntax: 'CBNZ X19, #25',     desc: 'Compare & Branch on Non-Zero: if (Rt != 0) branch', siblings: 'CB-Type (Conditional Branch) — Works like CBZ (8-19-5 bit layout)' },
+    };
+
+    const FIELD_COLORS = {
+      opcode: { bg: 'bg-indigo-500/15', border: 'border-indigo-500/60', text: 'text-indigo-400', cell: 'bg-indigo-600 text-white' },
+      rm:     { bg: 'bg-emerald-500/15', border: 'border-emerald-500/60', text: 'text-emerald-400', cell: 'bg-emerald-600 text-white' },
+      shamt:  { bg: 'bg-amber-500/15', border: 'border-amber-500/60', text: 'text-amber-400', cell: 'bg-amber-600 text-white' },
+      rn:     { bg: 'bg-cyan-500/15', border: 'border-cyan-500/60', text: 'text-cyan-400', cell: 'bg-cyan-600 text-white' },
+      rd:     { bg: 'bg-rose-500/15', border: 'border-rose-500/60', text: 'text-rose-400', cell: 'bg-rose-600 text-white' },
+      imm:    { bg: 'bg-emerald-500/15', border: 'border-emerald-500/60', text: 'text-emerald-400', cell: 'bg-emerald-600 text-white' },
+      addr:   { bg: 'bg-emerald-500/15', border: 'border-emerald-500/60', text: 'text-emerald-400', cell: 'bg-emerald-600 text-white' },
+      op2:    { bg: 'bg-amber-500/15', border: 'border-amber-500/60', text: 'text-amber-400', cell: 'bg-amber-600 text-white' },
+    };
+
+    let current32Bits = '10001011000101010000001010001001';
+    let currentDecodedAsm = 'ADD X9, X20, X21';
+
+    function toBin(num, width) {
+      let val = num < 0 ? (1 << width) + num : num;
+      return (val >>> 0).toString(2).padStart(width, '0').slice(-width);
+    }
+
+    function fromTwosComp(binStr) {
+      if (binStr[0] === '1') {
+        const inv = binStr.split('').map(b => b === '1' ? '0' : '1').join('');
+        return -(parseInt(inv, 2) + 1);
+      }
+      return parseInt(binStr, 2);
+    }
+
+    function parseReg(token) {
+      if (!token) return null;
+      const t = token.trim().toUpperCase().replace(/,$/, '');
+      if (t === 'XZR') return 31;
+      if (t === 'SP') return 28;
+      if (t === 'FP') return 29;
+      if (t === 'LR') return 30;
+      const m = t.match(/^X(\d+)$/);
+      if (!m) return null;
+      const n = parseInt(m[1], 10);
+      return (n >= 0 && n <= 31) ? n : null;
+    }
+
+    function parseImm(token) {
+      if (!token) return null;
+      const t = token.trim().replace(/^#/, '').replace(/\]$/, '');
+      if (/^-?0x[0-9a-fA-F]+$/.test(t)) return parseInt(t, 16);
+      if (/^-?\d+$/.test(t)) return parseInt(t, 10);
+      return null;
+    }
+
+    function setW8Direction(dir) {
+      const asmBox = document.getElementById('w8-asm-box');
+      const binBox = document.getElementById('w8-bin-box');
+      const btnAsm = document.getElementById('w8-dir-asm');
+      const btnBin = document.getElementById('w8-dir-bin');
+      if (dir === 'asm') {
+        asmBox.classList.remove('hidden');
+        binBox.classList.add('hidden');
+        btnAsm.className = "px-4 py-2 rounded-lg bg-indigo-600 text-white transition";
+        btnBin.className = "px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition";
+      } else {
+        asmBox.classList.add('hidden');
+        binBox.classList.remove('hidden');
+        btnBin.className = "px-4 py-2 rounded-lg bg-cyan-600 text-white transition";
+        btnAsm.className = "px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition";
+      }
+    }
+
+    function loadW8Preset(asm) {
+      setW8Direction('asm');
+      document.getElementById('w8-asm-input').value = asm;
+      convertFromAssembly();
+    }
+
+    function encodeAssemblyString(raw) {
+      const clean = raw.replace(/\/\/.*$/, '').trim();
+      if (!clean) throw new Error('Please enter a LEGv8 assembly instruction.');
+      const firstSpace = clean.indexOf(' ');
+      if (firstSpace === -1) throw new Error('Missing operands after instruction mnemonic.');
+
+      const mnemonic = clean.slice(0, firstSpace).toUpperCase();
+      const rest = clean.slice(firstSpace + 1).trim();
+      const spec = LEGV8_ISA[mnemonic];
+      if (!spec) throw new Error(`Unsupported instruction "${mnemonic}". Supported: ${Object.keys(LEGV8_ISA).join(', ')}`);
+
+      let bits = '';
+      let normalizedAsm = '';
+
+      if (spec.format === 'R') {
+        const parts = rest.split(',').map(s => s.trim());
+        if (parts.length !== 3) throw new Error(`${mnemonic} requires 3 register operands: ${spec.syntax}`);
+        const rd = parseReg(parts[0]), rn = parseReg(parts[1]), rm = parseReg(parts[2]);
+        if (rd === null || rn === null || rm === null) throw new Error('Invalid register name. Use X0–X30 or XZR.');
+        bits = toBin(spec.opcode, 11) + toBin(rm, 5) + toBin(0, 6) + toBin(rn, 5) + toBin(rd, 5);
+        normalizedAsm = `${mnemonic} X${rd}, X${rn}, X${rm}`;
+      } else if (spec.format === 'R_SHIFT') {
+        const parts = rest.split(',').map(s => s.trim());
+        if (parts.length !== 3) throw new Error(`${mnemonic} requires Rd, Rn, #shamt: ${spec.syntax}`);
+        const rd = parseReg(parts[0]), rn = parseReg(parts[1]), shamt = parseImm(parts[2]);
+        if (rd === null || rn === null || shamt === null || shamt < 0 || shamt > 63) {
+          throw new Error('Shift amount must be between 0 and 63.');
+        }
+        bits = toBin(spec.opcode, 11) + toBin(0, 5) + toBin(shamt, 6) + toBin(rn, 5) + toBin(rd, 5);
+        normalizedAsm = `${mnemonic} X${rd}, X${rn}, #${shamt}`;
+      } else if (spec.format === 'D') {
+        const m = rest.match(/^([^,]+),\s*\[\s*([^,\]]+)(?:,\s*([^\]]+))?\s*\]$/);
+        if (!m) throw new Error(`${mnemonic} syntax must be: ${spec.syntax}`);
+        const rt = parseReg(m[1]), rn = parseReg(m[2]), addr = m[3] ? parseImm(m[3]) : 0;
+        if (rt === null || rn === null || addr === null || addr < -256 || addr > 255) {
+          throw new Error('D-format offset must be a 9-bit signed integer (-256 to +255).');
+        }
+        bits = toBin(spec.opcode, 11) + toBin(addr, 9) + '00' + toBin(rn, 5) + toBin(rt, 5);
+        normalizedAsm = `${mnemonic} X${rt}, [X${rn}, #${addr}]`;
+      } else if (spec.format === 'I') {
+        const parts = rest.split(',').map(s => s.trim());
+        if (parts.length !== 3) throw new Error(`${mnemonic} requires Rd, Rn, #immediate: ${spec.syntax}`);
+        const rd = parseReg(parts[0]), rn = parseReg(parts[1]), imm = parseImm(parts[2]);
+        if (rd === null || rn === null || imm === null || imm < 0 || imm > 4095) {
+          throw new Error('I-format immediate must be a 12-bit unsigned constant (0 to 4095).');
+        }
+        bits = toBin(spec.opcode, 10) + toBin(imm, 12) + toBin(rn, 5) + toBin(rd, 5);
+        normalizedAsm = `${mnemonic} X${rd}, X${rn}, #${imm}`;
+      } else if (spec.format === 'B') {
+        const addr = parseImm(rest);
+        if (addr === null || addr < -33554432 || addr > 33554431) {
+          throw new Error('B-format target address must fit in 26 bits.');
+        }
+        bits = toBin(spec.opcode, 6) + toBin(addr, 26);
+        normalizedAsm = `B ${addr}`;
+      } else if (spec.format === 'CB') {
+        const parts = rest.split(',').map(s => s.trim());
+        if (parts.length !== 2) throw new Error(`${mnemonic} requires Rt, #offset: ${spec.syntax}`);
+        const rt = parseReg(parts[0]);
+        let addr = parseImm(parts[1]);
+        if (addr === null && parts[1].toLowerCase() === 'exit') addr = 25;
+        if (rt === null || addr === null || addr < -262144 || addr > 262143) {
+          throw new Error('CB-format offset must fit in 19 bits.');
+        }
+        bits = toBin(spec.opcode, 8) + toBin(addr, 19) + toBin(rt, 5);
+        normalizedAsm = `${mnemonic} X${rt}, #${addr}`;
+      }
+
+      return { bits, normalizedAsm };
+    }
+
+    function decodeBitsToFields(bits32) {
+      const op6  = parseInt(bits32.slice(0, 6), 2);
+      const op8  = parseInt(bits32.slice(0, 8), 2);
+      const op10 = parseInt(bits32.slice(0, 10), 2);
+      const op11 = parseInt(bits32.slice(0, 11), 2);
+
+      let matchedMnemonic = null;
+      for (const [name, spec] of Object.entries(LEGV8_ISA)) {
+        if (spec.opBits === 6 && spec.opcode === op6) matchedMnemonic = name;
+        if (spec.opBits === 8 && spec.opcode === op8) matchedMnemonic = name;
+        if (spec.opBits === 10 && spec.opcode === op10) matchedMnemonic = name;
+        if (spec.opBits === 11 && spec.opcode === op11) matchedMnemonic = name;
+      }
+
+      if (!matchedMnemonic) {
+        const rm = parseInt(bits32.slice(11, 16), 2);
+        const shamt = parseInt(bits32.slice(16, 22), 2);
+        const rn = parseInt(bits32.slice(22, 27), 2);
+        const rd = parseInt(bits32.slice(27, 32), 2);
+        return {
+          mnemonic: 'UNKNOWN',
+          formatLabel: 'Custom Opcode',
+          formatDesc: `Opcode ${op11} (11-bit) decoded with R-type field boundaries.`,
+          asm: `OP_${op11} X${rd}, X${rn}, X${rm}`,
+          fields: [
+            { name: 'opcode', bits: bits32.slice(0, 11), dec: op11, width: 11, color: FIELD_COLORS.opcode },
+            { name: 'Rm', bits: bits32.slice(11, 16), dec: rm, width: 5, color: FIELD_COLORS.rm },
+            { name: 'shamt', bits: bits32.slice(16, 22), dec: shamt, width: 6, color: FIELD_COLORS.shamt },
+            { name: 'Rn', bits: bits32.slice(22, 27), dec: rn, width: 5, color: FIELD_COLORS.rn },
+            { name: 'Rd', bits: bits32.slice(27, 32), dec: rd, width: 5, color: FIELD_COLORS.rd },
+          ]
+        };
+      }
+
+      const spec = LEGV8_ISA[matchedMnemonic];
+      if (spec.format === 'R' || spec.format === 'R_SHIFT') {
+        const rm = parseInt(bits32.slice(11, 16), 2);
+        const shamt = parseInt(bits32.slice(16, 22), 2);
+        const rn = parseInt(bits32.slice(22, 27), 2);
+        const rd = parseInt(bits32.slice(27, 32), 2);
+        const asm = spec.format === 'R_SHIFT'
+          ? `${matchedMnemonic} X${rd}, X${rn}, #${shamt}`
+          : `${matchedMnemonic} X${rd}, X${rn}, X${rm}`;
+        return {
+          mnemonic: matchedMnemonic,
+          formatLabel: 'R-Format',
+          formatDesc: 'R-Type Instruction Format (32 bits): opcode (11) | Rm (5) | shamt (6) | Rn (5) | Rd (5)',
+          asm,
+          fields: [
+            { name: 'opcode', bits: bits32.slice(0, 11), dec: op11, width: 11, color: FIELD_COLORS.opcode },
+            { name: 'Rm', bits: bits32.slice(11, 16), dec: rm, width: 5, color: FIELD_COLORS.rm },
+            { name: 'shamt', bits: bits32.slice(16, 22), dec: shamt, width: 6, color: FIELD_COLORS.shamt },
+            { name: 'Rn', bits: bits32.slice(22, 27), dec: rn, width: 5, color: FIELD_COLORS.rn },
+            { name: 'Rd', bits: bits32.slice(27, 32), dec: rd, width: 5, color: FIELD_COLORS.rd },
+          ]
+        };
+      } else if (spec.format === 'D') {
+        const addrBits = bits32.slice(11, 20);
+        const addr = fromTwosComp(addrBits);
+        const op2 = parseInt(bits32.slice(20, 22), 2);
+        const rn = parseInt(bits32.slice(22, 27), 2);
+        const rt = parseInt(bits32.slice(27, 32), 2);
+        return {
+          mnemonic: matchedMnemonic,
+          formatLabel: 'D-Format',
+          formatDesc: 'D-Type Data Transfer Format (32 bits): opcode (11) | address (9) | op2 (2) | Rn (5) | Rt (5)',
+          asm: `${matchedMnemonic} X${rt}, [X${rn}, #${addr}]`,
+          fields: [
+            { name: 'opcode', bits: bits32.slice(0, 11), dec: op11, width: 11, color: FIELD_COLORS.opcode },
+            { name: 'DT_address', bits: addrBits, dec: addr, width: 9, color: FIELD_COLORS.addr },
+            { name: 'op2', bits: bits32.slice(20, 22), dec: op2, width: 2, color: FIELD_COLORS.op2 },
+            { name: 'Rn (base)', bits: bits32.slice(22, 27), dec: rn, width: 5, color: FIELD_COLORS.rn },
+            { name: 'Rt', bits: bits32.slice(27, 32), dec: rt, width: 5, color: FIELD_COLORS.rd },
+          ]
+        };
+      } else if (spec.format === 'I') {
+        const immBits = bits32.slice(10, 22);
+        const imm = parseInt(immBits, 2);
+        const rn = parseInt(bits32.slice(22, 27), 2);
+        const rd = parseInt(bits32.slice(27, 32), 2);
+        return {
+          mnemonic: matchedMnemonic,
+          formatLabel: 'I-Format',
+          formatDesc: 'I-Type Immediate Format (32 bits): opcode (10) | immediate (12) | Rn (5) | Rd (5)',
+          asm: `${matchedMnemonic} X${rd}, X${rn}, #${imm}`,
+          fields: [
+            { name: 'opcode', bits: bits32.slice(0, 10), dec: op10, width: 10, color: FIELD_COLORS.opcode },
+            { name: 'immediate', bits: immBits, dec: imm, width: 12, color: FIELD_COLORS.imm },
+            { name: 'Rn', bits: bits32.slice(22, 27), dec: rn, width: 5, color: FIELD_COLORS.rn },
+            { name: 'Rd', bits: bits32.slice(27, 32), dec: rd, width: 5, color: FIELD_COLORS.rd },
+          ]
+        };
+      } else if (spec.format === 'B') {
+        const addrBits = bits32.slice(6, 32);
+        const addr = fromTwosComp(addrBits);
+        return {
+          mnemonic: matchedMnemonic,
+          formatLabel: 'B-Format',
+          formatDesc: 'B-Type Unconditional Branch Format (32 bits): opcode (6) | address (26)',
+          asm: `B ${addr}`,
+          fields: [
+            { name: 'opcode', bits: bits32.slice(0, 6), dec: op6, width: 6, color: FIELD_COLORS.opcode },
+            { name: 'BR_address', bits: addrBits, dec: addr, width: 26, color: FIELD_COLORS.addr },
+          ]
+        };
+      } else if (spec.format === 'CB') {
+        const addrBits = bits32.slice(8, 27);
+        const addr = fromTwosComp(addrBits);
+        const rt = parseInt(bits32.slice(27, 32), 2);
+        return {
+          mnemonic: matchedMnemonic,
+          formatLabel: 'CB-Format',
+          formatDesc: 'CB-Type Conditional Branch Format (32 bits): opcode (8) | COND_BR_address (19) | Rt (5)',
+          asm: `${matchedMnemonic} X${rt}, #${addr}`,
+          fields: [
+            { name: 'opcode', bits: bits32.slice(0, 8), dec: op8, width: 8, color: FIELD_COLORS.opcode },
+            { name: 'COND_BR_addr', bits: addrBits, dec: addr, width: 19, color: FIELD_COLORS.addr },
+            { name: 'Rt', bits: bits32.slice(27, 32), dec: rt, width: 5, color: FIELD_COLORS.rd },
+          ]
+        };
+      }
+    }
+
+    function convertFromAssembly() {
+      const errBox = document.getElementById('w8-error-box');
+      try {
+        const raw = document.getElementById('w8-asm-input').value;
+        const { bits, normalizedAsm } = encodeAssemblyString(raw);
+        errBox.classList.add('hidden');
+        current32Bits = bits;
+        currentDecodedAsm = normalizedAsm;
+        renderW8Visualizer();
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function convertFromMachine() {
+      const errBox = document.getElementById('w8-bin-error-box');
+      try {
+        let raw = document.getElementById('w8-machine-input').value.trim().replace(/\s+/g, '').replace(/^0x/i, '');
+        let bits = '';
+        if (/^[01]{32}$/.test(raw)) {
+          bits = raw;
+        } else if (/^[0-9a-fA-F]{8}$/.test(raw)) {
+          bits = raw.split('').map(h => parseInt(h, 16).toString(2).padStart(4, '0')).join('');
+        } else {
+          throw new Error('Enter exactly 8 Hexadecimal characters (e.g., 8B150289) or 32 binary bits.');
+        }
+        errBox.classList.add('hidden');
+        current32Bits = bits;
+        renderW8Visualizer();
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function toggleBit(idx) {
+      const arr = current32Bits.split('');
+      arr[idx] = arr[idx] === '1' ? '0' : '1';
+      current32Bits = arr.join('');
+      renderW8Visualizer();
+    }
+
+    function renderW8Visualizer() {
+      const info = decodeBitsToFields(current32Bits);
+      currentDecodedAsm = info.asm;
+      const isaEntry = LEGV8_ISA[info.mnemonic];
+
+      document.getElementById('w8-format-badge').textContent = info.formatLabel;
+      document.getElementById('w8-format-desc').textContent = info.formatDesc;
+      document.getElementById('w8-decoded-asm').textContent = info.asm;
+      document.getElementById('w8-siblings-banner').innerHTML = isaEntry
+        ? `<strong>Format Family:</strong> ${isaEntry.siblings}`
+        : `<strong>Format Family:</strong> Custom R-Type layout (11-5-6-5-5 bits)`;
+
+      const fieldsCont = document.getElementById('w8-fields-container');
+      let bitOffset = 31;
+      fieldsCont.innerHTML = info.fields.map(f => {
+        const hi = bitOffset;
+        const lo = bitOffset - f.width + 1;
+        bitOffset -= f.width;
+        return `
+        <div class="rounded-xl p-4 border ${f.color.border} ${f.color.bg} flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="${f.color.text}">${f.name} <span class="font-mono text-[10px] opacity-80">[${hi}:${lo}]</span></span>
+            <span class="text-slate-400 font-mono">${f.width} bits</span>
+          </div>
+          <div class="my-2 font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            ${f.dec}<sub class="text-[10px] font-normal text-slate-400 ml-0.5">ten</sub>
+          </div>
+          <div class="font-mono text-xs break-all tracking-wider px-2.5 py-1.5 rounded-lg bg-slate-950/70 text-slate-100">
+            ${f.bits}<sub class="text-[9px] text-slate-400 ml-0.5">two</sub>
+          </div>
+        </div>
+      `;
+      }).join('');
+
+      // Render 32-Bit Interactive Grid
+      const bitGrid = document.getElementById('w8-bit-grid');
+      let bitHtml = '';
+      let bitCursor = 0;
+      info.fields.forEach(f => {
+        for (let i = 0; i < f.bits.length; i++) {
+          const bitIdx = 31 - bitCursor;
+          const globalPos = bitCursor;
+          const bitVal = f.bits[i];
+          const nibbleBorder = (bitIdx > 0 && bitIdx % 4 === 0) ? 'mr-2' : '';
+          bitHtml += `
+            <div onclick="toggleBit(${globalPos})" title="Bit ${bitIdx} (${f.name}) — Click to flip"
+              class="cursor-pointer group flex flex-col items-center ${nibbleBorder}">
+              <span class="text-[9px] text-slate-400 mb-1">${bitIdx}</span>
+              <div class="w-full py-2 rounded font-bold text-xs sm:text-sm ${f.color.cell} group-hover:brightness-110 transition">
+                ${bitVal}
+              </div>
+            </div>
+          `;
+          bitCursor++;
+        }
+      });
+      bitGrid.innerHTML = bitHtml;
+
+      // Compute 8 Hex Nibbles
+      const nibbles = [];
+      let hexStr = '';
+      for (let n = 0; n < 8; n++) {
+        const slice = current32Bits.slice(n * 4, n * 4 + 4);
+        const val = parseInt(slice, 2);
+        const hexDigit = val.toString(16).toUpperCase();
+        hexStr += hexDigit;
+        nibbles.push({ slice, val, hexDigit, range: `${31 - n * 4}..${28 - n * 4}` });
+      }
+
+      document.getElementById('w8-hex-final').textContent = `0x${hexStr}`;
+      document.getElementById('w8-machine-input').value = hexStr;
+
+      // Render 8 Nibbles Grid
+      const nibGrid = document.getElementById('w8-nibbles-grid');
+      nibGrid.innerHTML = nibbles.map(nb => `
+        <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-[10px] font-mono text-slate-400">Bits [${nb.range}]</div>
+          <div class="font-mono text-xs sm:text-sm font-bold tracking-widest text-slate-700 dark:text-slate-200 my-1.5">${nb.slice}</div>
+          <div class="inline-block w-8 h-8 leading-8 rounded-lg bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 font-mono font-extrabold text-base">
+            ${nb.hexDigit}
+          </div>
+        </div>
+      `).join('');
+
+      // Pedagogical Explanation
+      const fieldSummary = info.fields.map(f => `<strong class="${f.color.text}">${f.name}</strong> = ${f.dec}<sub>10</sub> (${f.bits}<sub>2</sub>)`).join(' → ');
+      const nibbleSummary = nibbles.map(n => `${n.slice}<sub>2</sub>=${n.hexDigit}<sub>16</sub>`).join(', ');
+      document.getElementById('w8-explanation-box').innerHTML = `
+        <div><strong>1. Field Encoding (${info.formatLabel}):</strong> ${fieldSummary}.</div>
+        <div><strong>2. 32-Bit Binary Word:</strong> <code class="font-mono text-xs text-indigo-400">${current32Bits.match(/.{1,4}/g).join(' ')}</code></div>
+        <div><strong>3. Hexadecimal Conversion:</strong> ${nibbleSummary} → <strong class="text-indigo-400 font-mono">0x${hexStr}</strong>.</div>
+      `;
+    }
+
+    function copyHexOutput() {
+      const text = document.getElementById('w8-hex-final').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`Copied ${text} to clipboard!`);
+    }
+
+    function sendToDatapathSim() {
+      document.getElementById('w10-custom-asm').value = currentDecodedAsm;
+      switchTab('w10');
+      applyW10CustomInstruction();
+    }
+
+    function initW8StaticTables() {
+      const tbody = document.getElementById('w8-ref-table-body');
+      const layoutDesc = {
+        R: 'opcode(11) | Rm(5) | shamt(6) | Rn(5) | Rd(5)',
+        R_SHIFT: 'opcode(11) | Rm=0(5) | shamt(6) | Rn(5) | Rd(5)',
+        D: 'opcode(11) | address(9) | op2=0(2) | Rn(5) | Rt(5)',
+        I: 'opcode(10) | immediate(12) | Rn(5) | Rd(5)',
+        B: 'opcode(6) | address(26)',
+        CB: 'opcode(8) | address(19) | Rt(5)'
+      };
+      tbody.innerHTML = Object.entries(LEGV8_ISA).map(([name, s]) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/60 cursor-pointer" onclick="loadW8Preset('${s.syntax}')">
+          <td class="py-2 px-3 font-bold text-indigo-400">${name}</td>
+          <td class="py-2 px-3">${s.format.replace('_SHIFT', '')}-Format</td>
+          <td class="py-2 px-3">${s.opcode}<sub>10</sub></td>
+          <td class="py-2 px-3 text-slate-400">${toBin(s.opcode, s.opBits)}</td>
+          <td class="py-2 px-3 text-slate-500 dark:text-slate-300">${layoutDesc[s.format]}</td>
+          <td class="py-2 px-3 text-emerald-400">${s.syntax}</td>
+        </tr>
+      `).join('');
+
+      // Populate Week 11 Control Truth Table (Slide 20)
+      const truthRows = [
+        ['I[31:21] (Opcode)', '1xx01011000', '11111000010', '11111000000', '10110100xxx'],
+        ['Reg2Loc', '0', 'X', '1', '1'],
+        ['ALUSrc', '0', '1', '1', '0'],
+        ['MemtoReg', '0', '1', 'X', 'X'],
+        ['RegWrite', '1', '1', '0', '0'],
+        ['MemRead', '0', '1', '0', '0'],
+        ['MemWrite', '0', '0', '1', '0'],
+        ['Branch', '0', '0', '0', '1'],
+        ['ALUOp1', '1', '0', '0', '0'],
+        ['ALUOp0', '0', '0', '0', '1'],
+      ];
+      document.getElementById('w11-control-truth-body').innerHTML = truthRows.map((r, idx) => `
+        <tr class="${idx === 0 ? 'bg-slate-50 dark:bg-slate-950 font-semibold text-slate-400' : ''}">
+          <td class="py-2 px-3 text-left font-bold text-slate-900 dark:text-white">${r[0]}</td>
+          <td class="py-2 px-3 tt-cell-R">${r[1]}</td>
+          <td class="py-2 px-3 tt-cell-LDUR">${r[2]}</td>
+          <td class="py-2 px-3 tt-cell-STUR">${r[3]}</td>
+          <td class="py-2 px-3 tt-cell-CBZ">${r[4]}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // WEEK 10 & 11: SINGLE-CYCLE DATAPATH STEP-BY-STEP SIMULATOR
+    // =========================================================================
+    let w10State = {
+      asm: 'ADD X1, X2, X3',
+      step: 1, // 1..5, or 0 for Full Cycle overview
+      regs: { PC: 100, X1: 0, X2: 200, X3: 16, X4: 0, X5: 50, X6: 18, X9: 99, X10: 1000, X19: 0 },
+      memVal: 99
+    };
+
+    function toggleRegEditor() {
+      document.getElementById('w10-reg-editor').classList.toggle('hidden');
+    }
+
+    function updateStateFromInputs() {
+      w10State.regs.PC  = parseInt(document.getElementById('reg-PC').value, 10) || 100;
+      w10State.regs.X1  = parseInt(document.getElementById('reg-X1').value, 10) || 0;
+      w10State.regs.X2  = parseInt(document.getElementById('reg-X2').value, 10) || 0;
+      w10State.regs.X3  = parseInt(document.getElementById('reg-X3').value, 10) || 0;
+      w10State.regs.X9  = parseInt(document.getElementById('reg-X9').value, 10) || 0;
+      w10State.regs.X10 = parseInt(document.getElementById('reg-X10').value, 10) || 0;
+      w10State.memVal   = parseInt(document.getElementById('mem-val').value, 10) || 0;
+      renderW10();
+    }
+
+    function loadW10Preset(asm) {
+      document.getElementById('w10-custom-asm').value = asm;
+      w10State.asm = asm;
+      w10State.step = 1;
+      renderW10();
+    }
+
+    function applyW10CustomInstruction() {
+      const raw = document.getElementById('w10-custom-asm').value.trim();
+      try {
+        const { normalizedAsm } = encodeAssemblyString(raw);
+        w10State.asm = normalizedAsm;
+        w10State.step = 1;
+        renderW10();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function setW10Step(stepNum) {
+      w10State.step = stepNum;
+      renderW10();
+    }
+
+    function nextW10Step() {
+      w10State.step = w10State.step >= 5 ? 1 : w10State.step + 1;
+      renderW10();
+    }
+
+    function prevW10Step() {
+      w10State.step = w10State.step <= 1 ? 5 : w10State.step - 1;
+      renderW10();
+    }
+
+    function getRegVal(regNum) {
+      if (regNum === 31) return 0; // XZR
+      const key = `X${regNum}`;
+      return (w10State.regs[key] !== undefined) ? w10State.regs[key] : (regNum * 10);
+    }
+
+    function analyzeInstructionForDatapath(asm) {
+      const { bits, normalizedAsm } = encodeAssemblyString(asm);
+      const info = decodeBitsToFields(bits);
+      const mn = info.mnemonic;
+
+      let category = 'R-Format';
+      let truthCol = 'R';
+      let rn = 0, rm = 0, rd = 0, imm = 0;
+      let rd1Val = 0, rd2Val = 0, aluRes = 0, zeroFlag = 0;
+      let memReadData = w10State.memVal;
+      let wbData = 0;
+      let pc = w10State.regs.PC;
+      let pcPlus4 = pc + 4;
+      let branchTarget = pc + 4;
+
+      let signals = {
+        Reg2Loc:  { val: '0', why: '' },
+        Branch:   { val: '0', why: '' },
+        MemRead:  { val: '0', why: '' },
+        MemtoReg: { val: '0', why: '' },
+        ALUOp:    { val: '10', why: '' },
+        MemWrite: { val: '0', why: '' },
+        ALUSrc:   { val: '0', why: '' },
+        RegWrite: { val: '1', why: '' },
+        ALUCtrl:  { val: '0010', why: '' },
+        PCSrc:    { val: '0', why: '' }
+      };
+
+      if (['ADD', 'SUB', 'AND', 'ORR'].includes(mn)) {
+        category = 'R-Format';
+        truthCol = 'R';
+        rm = parseInt(bits.slice(11, 16), 2);
+        rn = parseInt(bits.slice(22, 27), 2);
+        rd = parseInt(bits.slice(27, 32), 2);
+        rd1Val = getRegVal(rn);
+        rd2Val = getRegVal(rm);
+
+        if (mn === 'ADD') { aluRes = rd1Val + rd2Val; signals.ALUCtrl = { val: '0010', why: 'ALUOp=10 + ADD opcode [31-21] instructs ALU Control to output 0010 (add).' }; }
+        else if (mn === 'SUB') { aluRes = rd1Val - rd2Val; signals.ALUCtrl = { val: '0110', why: 'ALUOp=10 + SUB opcode [31-21] instructs ALU Control to output 0110 (subtract).' }; }
+        else if (mn === 'AND') { aluRes = rd1Val & rd2Val; signals.ALUCtrl = { val: '0000', why: 'ALUOp=10 + AND opcode instructs ALU Control to output 0000 (bitwise AND).' }; }
+        else if (mn === 'ORR') { aluRes = rd1Val | rd2Val; signals.ALUCtrl = { val: '0001', why: 'ALUOp=10 + ORR opcode instructs ALU Control to output 0001 (bitwise OR).' }; }
+
+        zeroFlag = (aluRes === 0) ? 1 : 0;
+        wbData = aluRes;
+
+        signals.Reg2Loc  = { val: '0',  why: 'Selects Instruction[20-16] (Rm) as Read register 2.' };
+        signals.Branch   = { val: '0',  why: 'Not a conditional branch (CBZ); AND gate forces PCSrc=0.' };
+        signals.MemRead  = { val: '0',  why: 'R-type instructions do not read from Data memory.' };
+        signals.MemtoReg = { val: '0',  why: 'Routes the ALU result (Mux input 0) to Registers Write data.' };
+        signals.ALUOp    = { val: '10', why: 'Tells ALU control to decode the 11-bit opcode field [31-21].' };
+        signals.MemWrite = { val: '0',  why: 'Prevents writing to Data memory.' };
+        signals.ALUSrc   = { val: '0',  why: 'Selects Read data 2 (register Rm) as the 2nd ALU operand.' };
+        signals.RegWrite = { val: '1',  why: 'Asserted (1) to write the ALU result into destination register Rd.' };
+        signals.PCSrc    = { val: '0',  why: 'Branch=0 → AND gate outputs PCSrc=0, advancing PC sequentially to PC + 4.' };
+
+      } else if (mn === 'LDUR') {
+        category = 'D-Format (Load)';
+        truthCol = 'LDUR';
+        imm = fromTwosComp(bits.slice(11, 20));
+        rn  = parseInt(bits.slice(22, 27), 2);
+        rd  = parseInt(bits.slice(27, 32), 2); // Rt
+        rd1Val = getRegVal(rn);
+        rd2Val = getRegVal(rd);
+        aluRes = rd1Val + imm;
+        wbData = memReadData;
+
+        signals.Reg2Loc  = { val: 'X',  why: "Don't care (X): LDUR only reads base register Rn and writes to Rt." };
+        signals.Branch   = { val: '0',  why: 'Not a branch instruction; PCSrc=0.' };
+        signals.MemRead  = { val: '1',  why: 'Asserted (1) so Data memory reads the value at Address = Rn + offset.' };
+        signals.MemtoReg = { val: '1',  why: 'Selects Data memory Read data (Mux input 1) to write into Rt.' };
+        signals.ALUOp    = { val: '00', why: 'Forces ALU to perform ADD (0010) to compute effective address (Base + Offset).' };
+        signals.MemWrite = { val: '0',  why: 'Reading from memory, not writing.' };
+        signals.ALUSrc   = { val: '1',  why: 'Selects the 64-bit Sign-extended offset (Mux input 1) as the 2nd ALU input.' };
+        signals.RegWrite = { val: '1',  why: 'Asserted (1) to write the loaded memory data into target register Rt.' };
+        signals.ALUCtrl  = { val: '0010', why: 'ALUOp=00 configures ALU for ADD (0010) to sum base register Rn and offset.' };
+        signals.PCSrc    = { val: '0',  why: 'Branch=0 → PCSrc=0 advances PC sequentially to PC + 4.' };
+
+      } else if (mn === 'STUR') {
+        category = 'D-Format (Store)';
+        truthCol = 'STUR';
+        imm = fromTwosComp(bits.slice(11, 20));
+        rn  = parseInt(bits.slice(22, 27), 2);
+        rm  = parseInt(bits.slice(27, 32), 2); // Rt read via Reg2Loc=1
+        rd1Val = getRegVal(rn);
+        rd2Val = getRegVal(rm);
+        aluRes = rd1Val + imm;
+
+        signals.Reg2Loc  = { val: '1',  why: 'Asserted (1): Routes Instruction[4-0] (Rt) to Read register 2 so Rt supplies Memory Write data.' };
+        signals.Branch   = { val: '0',  why: 'Not a branch instruction; PCSrc=0.' };
+        signals.MemRead  = { val: '0',  why: 'Writing to memory, not reading.' };
+        signals.MemtoReg = { val: 'X',  why: "Don't care (X): RegWrite is 0, so nothing is written back to Registers." };
+        signals.ALUOp    = { val: '00', why: 'Forces ALU to ADD base register Rn + sign-extended offset.' };
+        signals.MemWrite = { val: '1',  why: 'Asserted (1) to write Read data 2 (Rt) into Data memory at ALU Address.' };
+        signals.ALUSrc   = { val: '1',  why: 'Selects the Sign-extended offset (Mux input 1) to add to base register Rn.' };
+        signals.RegWrite = { val: '0',  why: 'Deasserted (0): Store instructions do not modify CPU registers.' };
+        signals.ALUCtrl  = { val: '0010', why: 'ALUOp=00 configures ALU for ADD (0010) to calculate the target address.' };
+        signals.PCSrc    = { val: '0',  why: 'Branch=0 → PCSrc=0 advances PC sequentially to PC + 4.' };
+
+      } else if (mn === 'CBZ') {
+        category = 'CB-Format (Conditional Branch)';
+        truthCol = 'CBZ';
+        imm = fromTwosComp(bits.slice(8, 27));
+        rm  = parseInt(bits.slice(27, 32), 2); // Rt
+        rd2Val = getRegVal(rm);
+        aluRes = rd2Val;
+        zeroFlag = (rd2Val === 0) ? 1 : 0;
+        const taken = (zeroFlag === 1);
+        branchTarget = pc + (imm * 4);
+
+        signals.Reg2Loc  = { val: '1',  why: 'Asserted (1): Selects Instruction[4-0] (Rt) as Read register 2 so ALU can test Rt.' };
+        signals.Branch   = { val: '1',  why: 'Asserted (1): Enables the Branch AND gate so ALU Zero=1 asserts PCSrc=1.' };
+        signals.MemRead  = { val: '0',  why: 'Data memory is idle during branch instructions.' };
+        signals.MemtoReg = { val: 'X',  why: "Don't care (X): RegWrite is 0." };
+        signals.ALUOp    = { val: '01', why: 'Tells ALU control to select "pass input b" (0111) to test if Rt == 0.' };
+        signals.MemWrite = { val: '0',  why: 'Data memory is not written.' };
+        signals.ALUSrc   = { val: '0',  why: 'Routes Read data 2 (Rt) into ALU input B so ALU checks if Rt == 0.' };
+        signals.RegWrite = { val: '0',  why: 'Branch instructions do not write to registers.' };
+        signals.ALUCtrl  = { val: '0111', why: 'ALUOp=01 sets ALU to Pass-Input-B (0111), setting Zero=1 when Rt == 0.' };
+        signals.PCSrc    = { val: taken ? '1' : '0', why: taken ? `Branch=1 AND Zero=1 → PCSrc=1 jumps to Branch Target (${branchTarget})!` : `Rt=${rd2Val} ≠ 0 so Zero=0 → Branch AND Zero = 0 → continues to PC+4 (${pcPlus4}).` };
+      } else {
+        throw new Error(`Datapath simulator supports R-format (ADD, SUB, AND, ORR), LDUR, STUR, and CBZ.`);
+      }
+
+      return { bits, normalizedAsm, info, category, truthCol, rn, rm, rd, imm, rd1Val, rd2Val, aluRes, zeroFlag, memReadData, wbData, pc, pcPlus4, branchTarget, signals };
+    }
+
+    function renderW10() {
+      const ctx = analyzeInstructionForDatapath(w10State.asm);
+      const step = w10State.step;
+
+      // Highlight matching column in Week 11 Truth Table modal
+      ['R', 'LDUR', 'STUR', 'CBZ'].forEach(col => {
+        const hdr = document.getElementById(`tt-col-${col}`);
+        if (hdr) hdr.className = col === ctx.truthCol ? 'py-2.5 px-3 bg-sky-500/20 text-sky-300 font-extrabold' : 'py-2.5 px-3';
+        document.querySelectorAll(`.tt-cell-${col}`).forEach(cell => {
+          cell.className = col === ctx.truthCol ? `py-2 px-3 tt-cell-${col} bg-sky-500/10 text-sky-300 font-bold` : `py-2 px-3 tt-cell-${col}`;
+        });
+      });
+
+      document.getElementById('w10-binary-banner').textContent =
+        `${ctx.normalizedAsm}   •   Hex: 0x${parseInt(ctx.bits, 2).toString(16).toUpperCase().padStart(8, '0')}`;
+      document.getElementById('w10-instr-type-tag').textContent = ctx.category;
+
+      for (let s = 1; s <= 5; s++) {
+        const btn = document.getElementById(`step-btn-${s}`);
+        if (step === s) {
+          btn.className = "step-card text-left p-3 rounded-xl border-2 border-amber-500 bg-amber-500/15 text-slate-900 dark:text-white shadow-sm transition cursor-pointer";
+        } else {
+          btn.className = "step-card text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-400 transition cursor-pointer";
+        }
+      }
+      const fullBtn = document.getElementById('step-btn-0');
+      fullBtn.className = step === 0
+        ? "px-3.5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold shadow-sm"
+        : "px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold";
+
+      // Update SVG Control Values & Live Data Labels (Exact 8 Control Signals)
+      document.getElementById('svg-val-reg2loc').textContent  = ctx.signals.Reg2Loc.val;
+      document.getElementById('svg-val-branch').textContent   = ctx.signals.Branch.val;
+      document.getElementById('svg-val-memread').textContent  = ctx.signals.MemRead.val;
+      document.getElementById('svg-val-memtoreg').textContent = ctx.signals.MemtoReg.val;
+      document.getElementById('svg-val-aluop').textContent    = ctx.signals.ALUOp.val;
+      document.getElementById('svg-val-memwrite').textContent = ctx.signals.MemWrite.val;
+      document.getElementById('svg-val-alusrc').textContent   = ctx.signals.ALUSrc.val;
+      document.getElementById('svg-val-regwrite').textContent = ctx.signals.RegWrite.val;
+      document.getElementById('svg-val-aluctrl').textContent  = ctx.signals.ALUCtrl.val;
+      document.getElementById('svg-val-pcsrc').textContent    = ctx.signals.PCSrc.val;
+
+      // Update selector pin entry numbers on all Muxes & AND gate
+      document.getElementById('sel-val-reg2').textContent      = ctx.signals.Reg2Loc.val;
+      document.getElementById('sel-val-alusrc').textContent    = ctx.signals.ALUSrc.val;
+      document.getElementById('sel-val-memtoreg').textContent  = ctx.signals.MemtoReg.val;
+      document.getElementById('sel-val-pcsrc-pin').textContent = ctx.signals.PCSrc.val;
+      document.getElementById('sel-val-branch-in').textContent = ctx.signals.Branch.val;
+      document.getElementById('sel-val-zero-in').textContent   = String(ctx.zeroFlag);
+
+      // Helper to highlight the chosen (0 or 1) input inside a Mux
+      function updateMuxPinHighlight(pin0Id, pin1Id, selVal, isActive) {
+        const p0 = document.getElementById(pin0Id);
+        const p1 = document.getElementById(pin1Id);
+        if (!p0 || !p1) return;
+        p0.classList.remove('mux-pin-chosen', 'mux-pin-unchosen');
+        p1.classList.remove('mux-pin-chosen', 'mux-pin-unchosen');
+        if (!isActive || selVal === 'X') return;
+        if (selVal === '0') {
+          p0.classList.add('mux-pin-chosen');
+          p1.classList.add('mux-pin-unchosen');
+        } else if (selVal === '1') {
+          p1.classList.add('mux-pin-chosen');
+          p0.classList.add('mux-pin-unchosen');
+        }
+      }
+
+      document.getElementById('svg-data-pc').textContent  = `PC=${ctx.pc}`;
+      document.getElementById('svg-data-pc4').textContent = `PC+4=${ctx.pcPlus4}`;
+      document.getElementById('svg-lbl-rn').textContent   = `[9-5]: X${ctx.rn}`;
+      document.getElementById('svg-lbl-rm').textContent   = `[20-16]: X${ctx.rm}`;
+      document.getElementById('svg-lbl-rd').textContent   = `[4-0]: X${ctx.rd || ctx.rm}`;
+      const reg1Name = ctx.rn === 31 ? 'XZR' : `X${ctx.rn}`;
+      const reg2Name = ctx.rm === 31 ? 'XZR' : `X${ctx.rm}`;
+      document.getElementById('svg-data-rd1').textContent = `${reg1Name} = ${ctx.rd1Val}`;
+      document.getElementById('svg-data-rd2').textContent = `${reg2Name} = ${ctx.rd2Val}`;
+      document.getElementById('svg-data-se').textContent  = `Imm = ${ctx.imm}`;
+      document.getElementById('svg-data-alu').textContent = `ALU = ${ctx.aluRes}`;
+      document.getElementById('svg-data-mem').textContent = `MemData = ${ctx.memReadData}`;
+      document.getElementById('svg-data-wb').textContent  = `WB = ${ctx.wbData}`;
+
+      // Reset all SVG components & wires
+      const allComps = ['comp-pc','comp-add4','comp-imem','comp-control','comp-mux-reg2','comp-registers','comp-signext','comp-shift2','comp-add-branch','comp-mux-alusrc','comp-alu','comp-aluctrl','comp-dmem','comp-mux-memtoreg','comp-branch-gates','comp-mux-pcsrc'];
+      const allDataWires = ['wire-pc-out','wire-pc-imem','wire-pc-add4','wire-const4-add4','wire-add4-pcmux','wire-pc-branchadd','wire-imem-bus','wire-instr-up','wire-instr-rn','wire-instr-rm','wire-instr-rd-wreg','wire-instr-rd-mux','wire-reg2mux-reg','wire-instr-lower','wire-instr-aluctrl','wire-rd1-alu','wire-rd2-split','wire-rd2-alumux','wire-rd2-dmem','wire-se-out','wire-se-alumux','wire-se-shift','wire-shift-branchadd','wire-branchadd-pcmux','wire-alumux-alu','wire-alu-out','wire-alu-dmem','wire-alu-memmux','wire-dmem-memmux','wire-wb-bus','wire-pcmux-pc'];
+      const allCtrlWires = ['cwire-reg2loc','cwire-branch','cwire-zero','cwire-pcsrc','cwire-memread','cwire-memtoreg','cwire-aluop','cwire-memwrite','cwire-alusrc','cwire-regwrite','cwire-aluctrl-alu'];
+
+      allComps.forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('comp-active', 'comp-ctrl-active', 'comp-dim');
+        if (step !== 0) el.classList.add('comp-dim');
+      });
+      allDataWires.forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('wire-active-data', 'wire-dim');
+        el.setAttribute('marker-end', el.hasAttribute('marker-end') ? 'url(#arrow-gray)' : '');
+        if (!el.getAttribute('marker-end')) el.removeAttribute('marker-end');
+        if (step !== 0) el.classList.add('wire-dim');
+      });
+      allCtrlWires.forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('wire-active-ctrl', 'wire-dim');
+        if (step !== 0) el.classList.add('wire-dim');
+      });
+      ['sel-badge-reg2', 'sel-badge-alusrc', 'sel-badge-memtoreg', 'sel-badge-pcsrc', 'sel-badge-and'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('opacity', step === 0 ? '1' : '0.22');
+      });
+      updateMuxPinHighlight('mux-reg2-pin0', 'mux-reg2-pin1', ctx.signals.Reg2Loc.val, false);
+      updateMuxPinHighlight('mux-alusrc-pin0', 'mux-alusrc-pin1', ctx.signals.ALUSrc.val, false);
+      updateMuxPinHighlight('mux-memtoreg-pin0', 'mux-memtoreg-pin1', ctx.signals.MemtoReg.val, false);
+      updateMuxPinHighlight('mux-pcsrc-pin0', 'mux-pcsrc-pin1', ctx.signals.PCSrc.val, false);
+
+      function activateComp(id, isCtrl = false) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('comp-dim');
+        el.classList.add(isCtrl ? 'comp-ctrl-active' : 'comp-active');
+      }
+      function activateDataWire(id, arrow = true) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('wire-dim');
+        el.classList.add('wire-active-data');
+        if (arrow) el.setAttribute('marker-end', 'url(#arrow-data)');
+      }
+      function activateCtrlWire(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('wire-dim');
+        el.classList.add('wire-active-ctrl');
+      }
+      function activateSelectorBadge(id) {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('opacity', '1');
+      }
+
+      let stepBadge = '', stepTitle = '', stepDesc = '', rtlLines = [], relevantSignals = [];
+
+      if (step === 1 || step === 0) {
+        activateComp('comp-pc');
+        activateComp('comp-imem');
+        activateComp('comp-add4');
+        activateDataWire('wire-pc-out', false);
+        activateDataWire('wire-pc-imem');
+        activateDataWire('wire-pc-add4');
+        activateDataWire('wire-const4-add4');
+        activateDataWire('wire-add4-pcmux');
+        activateDataWire('wire-imem-bus', false);
+
+        if (step === 1) {
+          stepBadge = 'STEP 1 OF 5 • INSTRUCTION FETCH (IF)';
+          stepTitle = '1. Fetch Instruction & Compute PC + 4';
+          stepDesc = `PC (${ctx.pc}) indexes Instruction memory to fetch the 32-bit machine code for ${ctx.normalizedAsm}. In parallel, the upper Adder computes PC + 4 = ${ctx.pcPlus4}.`;
+          rtlLines = [
+            `IR  ← Instruction_memory[PC=${ctx.pc}]`,
+            `PC4 ← PC + 4 = ${ctx.pcPlus4}`
+          ];
+          relevantSignals = ['PCSrc'];
+        }
+      }
+
+      if (step === 2 || step === 0) {
+        activateComp('comp-control', true);
+        activateDataWire('wire-instr-up');
+        activateCtrlWire('cwire-reg2loc');
+        activateCtrlWire('cwire-branch');
+        activateCtrlWire('cwire-memread');
+        activateCtrlWire('cwire-memtoreg');
+        activateCtrlWire('cwire-aluop');
+        activateCtrlWire('cwire-memwrite');
+        activateCtrlWire('cwire-alusrc');
+        activateCtrlWire('cwire-regwrite');
+
+        activateComp('comp-registers');
+        if (ctx.signals.Reg2Loc.val !== 'X') {
+          activateComp('comp-mux-reg2');
+          activateSelectorBadge('sel-badge-reg2');
+          updateMuxPinHighlight('mux-reg2-pin0', 'mux-reg2-pin1', ctx.signals.Reg2Loc.val, true);
+          activateDataWire('wire-reg2mux-reg');
+          if (ctx.signals.Reg2Loc.val === '1') {
+            activateDataWire('wire-instr-rd-mux');
+          } else {
+            activateDataWire('wire-instr-rm');
+          }
+        }
+        if (ctx.info.mnemonic !== 'CBZ') {
+          activateDataWire('wire-instr-rn');
+        }
+        if (['LDUR', 'STUR', 'CBZ'].includes(ctx.info.mnemonic)) {
+          activateComp('comp-signext');
+          activateDataWire('wire-instr-lower');
+        }
+
+        if (step === 2) {
+          stepBadge = 'STEP 2 OF 5 • INSTRUCTION DECODE (ID)';
+          stepTitle = '2. Decode Opcode, Set Control Lines & Read Registers';
+          stepDesc = `Control decodes Instruction [31–21] and sets all 8 control lines. Registers outputs source values (Rn=X${ctx.rn} → ${ctx.rd1Val}, Reg2 → ${ctx.rd2Val}), while Sign-extend widens the 32-bit instruction offset to 64 bits (${ctx.imm}).`;
+          rtlLines = [
+            `Control_Signals ← Control(Instruction[31:21])`,
+            `Read_data_1     ← Registers[X${ctx.rn}] = ${ctx.rd1Val}`,
+            `Read_data_2     ← Registers[Reg2Loc=${ctx.signals.Reg2Loc.val}] = ${ctx.rd2Val}`,
+            `Imm64           ← Sign_extend(Instruction[31:0]) = ${ctx.imm}`
+          ];
+          relevantSignals = ['Reg2Loc', 'ALUOp', 'ALUSrc', 'MemRead', 'MemWrite', 'MemtoReg', 'RegWrite', 'Branch'];
+        }
+      }
+
+      if (step === 3 || step === 0) {
+        activateComp('comp-alu');
+        activateComp('comp-aluctrl', true);
+        activateComp('comp-mux-alusrc');
+        activateCtrlWire('cwire-aluop');
+        activateCtrlWire('cwire-alusrc');
+        activateSelectorBadge('sel-badge-alusrc');
+        updateMuxPinHighlight('mux-alusrc-pin0', 'mux-alusrc-pin1', ctx.signals.ALUSrc.val, true);
+        activateDataWire('wire-instr-aluctrl');
+        activateCtrlWire('cwire-aluctrl-alu');
+        if (ctx.info.mnemonic !== 'CBZ') {
+          activateDataWire('wire-rd1-alu');
+        }
+        if (ctx.signals.ALUSrc.val === '1') {
+          activateDataWire('wire-se-out', false);
+          activateDataWire('wire-se-alumux');
+        } else {
+          activateDataWire('wire-rd2-split', false);
+          activateDataWire('wire-rd2-alumux');
+        }
+        activateDataWire('wire-alumux-alu');
+        activateDataWire('wire-alu-out', false);
+
+        if (ctx.info.mnemonic === 'CBZ') {
+          activateComp('comp-shift2');
+          activateComp('comp-add-branch');
+          activateComp('comp-branch-gates', true);
+          activateSelectorBadge('sel-badge-and');
+          activateDataWire('wire-se-out', false);
+          activateDataWire('wire-se-shift');
+          activateDataWire('wire-shift-branchadd');
+          activateDataWire('wire-pc-branchadd');
+          activateDataWire('wire-branchadd-pcmux');
+          activateCtrlWire('cwire-branch');
+          activateCtrlWire('cwire-zero');
+          activateCtrlWire('cwire-pcsrc');
+        }
+
+        if (step === 3) {
+          stepBadge = 'STEP 3 OF 5 • EXECUTE (EX)';
+          stepTitle = '3. ALU Operation / Address & Branch Target Calculation';
+          stepDesc = `ALU control outputs ${ctx.signals.ALUCtrl.val} (from ALUOp=${ctx.signals.ALUOp.val}). ALUSrc=${ctx.signals.ALUSrc.val} feeds ${ctx.signals.ALUSrc.val === '1' ? 'Sign-extended Offset (' + ctx.imm + ')' : 'Read data 2 (' + ctx.rd2Val + ')'} into ALU → Result = ${ctx.aluRes}, Zero = ${ctx.zeroFlag}.`;
+          rtlLines = [
+            `ALU_result ← ${ctx.aluRes}  (ALUCtrl=${ctx.signals.ALUCtrl.val})`,
+            `Zero       ← ${ctx.zeroFlag}`
+          ];
+          relevantSignals = ['ALUSrc', 'ALUOp', 'ALUCtrl'];
+        }
+      }
+
+      if (step === 4 || step === 0) {
+        if (ctx.info.mnemonic === 'LDUR') {
+          activateComp('comp-dmem');
+          activateDataWire('wire-alu-dmem');
+          activateDataWire('wire-dmem-memmux');
+          activateCtrlWire('cwire-memread');
+        } else if (ctx.info.mnemonic === 'STUR') {
+          activateComp('comp-dmem');
+          activateDataWire('wire-alu-dmem');
+          activateDataWire('wire-rd2-split', false);
+          activateDataWire('wire-rd2-dmem');
+          activateCtrlWire('cwire-memwrite');
+        }
+
+        if (step === 4) {
+          stepBadge = 'STEP 4 OF 5 • MEMORY ACCESS (MEM)';
+          if (ctx.info.mnemonic === 'LDUR') {
+            stepTitle = '4. Read Doubleword from Data Memory';
+            stepDesc = `MemRead = 1 is asserted. Data memory reads the 64-bit value at Address ${ctx.aluRes} and places ${ctx.memReadData} onto Read data.`;
+            rtlLines = [`Read_data ← Data_memory[Address=${ctx.aluRes}] = ${ctx.memReadData}`];
+          } else if (ctx.info.mnemonic === 'STUR') {
+            stepTitle = '4. Store Doubleword into Data Memory';
+            stepDesc = `MemWrite = 1 is asserted. Data memory writes Read data 2 (${ctx.rd2Val}, from X${ctx.rm}) into Address ${ctx.aluRes}.`;
+            rtlLines = [`Data_memory[Address=${ctx.aluRes}] ← ${ctx.rd2Val}`];
+          } else {
+            stepTitle = '4. Data Memory Idle (Bypassed)';
+            stepDesc = `Both MemRead = 0 and MemWrite = 0. Data memory performs no read or write during ${ctx.category} instructions.`;
+            rtlLines = [`// MemRead = 0, MemWrite = 0 (Data memory bypassed)`];
+          }
+          relevantSignals = ['MemRead', 'MemWrite'];
+        }
+      }
+
+      if (step === 5 || step === 0) {
+        activateComp('comp-mux-pcsrc');
+        activateComp('comp-branch-gates', true);
+        activateSelectorBadge('sel-badge-and');
+        activateSelectorBadge('sel-badge-pcsrc');
+        updateMuxPinHighlight('mux-pcsrc-pin0', 'mux-pcsrc-pin1', ctx.signals.PCSrc.val, true);
+        activateDataWire('wire-pcmux-pc');
+        activateCtrlWire('cwire-branch');
+        activateCtrlWire('cwire-zero');
+        activateCtrlWire('cwire-pcsrc');
+        if (ctx.signals.PCSrc.val === '1') {
+          activateDataWire('wire-branchadd-pcmux');
+        } else {
+          activateDataWire('wire-add4-pcmux');
+        }
+
+        if (ctx.signals.RegWrite.val === '1') {
+          activateComp('comp-mux-memtoreg');
+          activateSelectorBadge('sel-badge-memtoreg');
+          updateMuxPinHighlight('mux-memtoreg-pin0', 'mux-memtoreg-pin1', ctx.signals.MemtoReg.val, true);
+          activateComp('comp-registers');
+          activateDataWire('wire-instr-rd-wreg');
+          activateDataWire('wire-wb-bus');
+          activateCtrlWire('cwire-memtoreg');
+          activateCtrlWire('cwire-regwrite');
+          if (ctx.signals.MemtoReg.val === '1') {
+            activateDataWire('wire-dmem-memmux');
+          } else {
+            activateDataWire('wire-alu-memmux');
+          }
+        }
+
+        if (step === 5) {
+          stepBadge = 'STEP 5 OF 5 • WRITE BACK & PC UPDATE (WB)';
+          stepTitle = '5. Register Write-Back & Next PC Update';
+          stepDesc = ctx.signals.RegWrite.val === '1'
+            ? `MemtoReg=${ctx.signals.MemtoReg.val} sends ${ctx.wbData} to Registers Write data, and RegWrite=1 saves it into X${ctx.rd}. PCSrc=${ctx.signals.PCSrc.val} updates PC to ${ctx.signals.PCSrc.val === '1' ? ctx.branchTarget : ctx.pcPlus4}.`
+            : `RegWrite=0 (no register modified). PCSrc=${ctx.signals.PCSrc.val} loads ${ctx.signals.PCSrc.val === '1' ? 'Branch Target (' + ctx.branchTarget + ')' : 'PC + 4 (' + ctx.pcPlus4 + ')'} into PC.`;
+          rtlLines = [
+            ctx.signals.RegWrite.val === '1' ? `Registers[X${ctx.rd}] ← ${ctx.wbData}  (RegWrite=1, MemtoReg=${ctx.signals.MemtoReg.val})` : `// RegWrite = 0 (No register write-back)`,
+            `PC ← ${ctx.signals.PCSrc.val === '1' ? ctx.branchTarget : ctx.pcPlus4}  (PCSrc=${ctx.signals.PCSrc.val})`
+          ];
+          relevantSignals = ['MemtoReg', 'RegWrite', 'PCSrc'];
+        }
+      }
+
+      if (step === 0) {
+        stepBadge = 'FULL SINGLE-CYCLE OVERVIEW';
+        stepTitle = `Complete Active Datapath: ${ctx.normalizedAsm}`;
+        stepDesc = `Shows every hardware unit and control bus active during the single clock cycle of ${ctx.normalizedAsm}. Click Steps 1–5 above to isolate each stage.`;
+        rtlLines = [
+          `1. IF : Fetch ${ctx.normalizedAsm} at PC=${ctx.pc}, PC+4=${ctx.pcPlus4}`,
+          `2. ID : Rn=X${ctx.rn} (${ctx.rd1Val}), Reg2 (${ctx.rd2Val}), Imm=${ctx.imm}`,
+          `3. EX : ALU result = ${ctx.aluRes} (Zero=${ctx.zeroFlag})`,
+          `4. MEM: MemRead=${ctx.signals.MemRead.val}, MemWrite=${ctx.signals.MemWrite.val}`,
+          `5. WB : RegWrite=${ctx.signals.RegWrite.val}, Next PC=${ctx.signals.PCSrc.val === '1' ? ctx.branchTarget : ctx.pcPlus4}`
+        ];
+        relevantSignals = Object.keys(ctx.signals);
+      }
+
+      document.getElementById('w10-step-badge').textContent = stepBadge;
+      document.getElementById('w10-step-title').textContent = stepTitle;
+      document.getElementById('w10-step-desc').textContent = stepDesc;
+      document.getElementById('w10-rtl-box').innerHTML = rtlLines.map(l => `<div>${l}</div>`).join('');
+
+      const sigList = document.getElementById('w10-signals-list');
+      sigList.innerHTML = Object.entries(ctx.signals).map(([sigName, obj]) => {
+        const isRelevant = relevantSignals.includes(sigName);
+        const valColor = obj.val === '1' || obj.val === '10' || obj.val === '0010' || obj.val === '0111'
+          ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+          : (obj.val.includes('X') ? 'bg-slate-500/15 text-slate-400 border-slate-500/30' : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30');
+        return `
+          <div class="p-3 rounded-xl border ${isRelevant ? 'border-sky-500/50 bg-sky-500/5' : 'border-slate-200/60 dark:border-slate-800/60 opacity-45'} transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-xs font-bold text-slate-900 dark:text-white">${sigName}</span>
+              <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded border ${valColor}">${obj.val}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">${obj.why}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initW8StaticTables();
+      convertFromAssembly();
+      renderW10();
+    });
+  </script>
+</body>
+</html>
