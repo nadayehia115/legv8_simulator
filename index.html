@@ -114,7 +114,9 @@
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">ARM LEGv8 Architecture Lab</h1>
             <span class="hidden sm:inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">ECE4206 • Ch 2 &amp; Ch 4</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Visual Instruction Converter &amp; Single-Cycle Processor Simulator</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Visual Instruction Converter &amp; Single-Cycle Processor Simulator • <span class="font-semibold text-indigo-600 dark:text-indigo-400">Created by Nada Yehia</span>
+          </p>
         </div>
       </div>
 
@@ -159,14 +161,14 @@
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">Step 1 • Input Instruction</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">LEGv8 Assembly ↔ Machine Code Converter</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Enter an assembly line or paste 32-bit Hex/Binary to see every field translated step by step.</p>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">LEGv8 Assembly ↔ Hex / Binary (Machine Code) Converter</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Enter an assembly line or paste 32-bit Hex / Binary (Machine Code) to see every field translated step by step.</p>
         </div>
 
         <!-- Direction Switch -->
         <div class="flex rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold">
-          <button id="w8-dir-asm" onclick="setW8Direction('asm')" class="px-4 py-2 rounded-lg bg-indigo-600 text-white transition">Assembly → Machine</button>
-          <button id="w8-dir-bin" onclick="setW8Direction('bin')" class="px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition">Hex/Binary → Assembly</button>
+          <button id="w8-dir-asm" onclick="setW8Direction('asm')" class="px-4 py-2 rounded-lg bg-indigo-600 text-white transition">Assembly → Machine Code</button>
+          <button id="w8-dir-bin" onclick="setW8Direction('bin')" class="px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition">Hex / Binary (Machine Code) → Assembly</button>
         </div>
       </div>
 
@@ -177,7 +179,7 @@
             onkeydown="if(event.key==='Enter') convertFromAssembly()"
             class="flex-1 font-mono text-base px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <button onclick="convertFromAssembly()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
-            Convert to Machine Code
+            Convert to Hex / Binary (Machine Code)
           </button>
         </div>
         <div id="w8-error-box" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5 font-mono"></div>
@@ -186,11 +188,11 @@
       <!-- Machine Code Input Mode -->
       <div id="w8-bin-box" class="hidden space-y-3">
         <div class="flex flex-col sm:flex-row gap-3">
-          <input id="w8-machine-input" type="text" value="8B150289" placeholder="e.g., 0x8B150289 or 32-bit binary string"
+          <input id="w8-machine-input" type="text" value="8B150289" placeholder="Enter Hex / Binary (Machine Code), e.g., 0x8B150289 or 32 bits"
             onkeydown="if(event.key==='Enter') convertFromMachine()"
             class="flex-1 font-mono text-base px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           <button onclick="convertFromMachine()" class="px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
-            Decode to Assembly
+            Decode Machine Code
           </button>
         </div>
         <div id="w8-bin-error-box" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5 font-mono"></div>
@@ -301,9 +303,40 @@
 
         <div class="flex flex-wrap items-center gap-3">
           <div class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-right">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">32-Bit Hexadecimal</div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Hex / Binary (Machine Code)</div>
             <div id="w8-hex-final" class="font-mono font-extrabold text-lg sm:text-xl text-indigo-400 tracking-wider">0x8B150289</div>
           </div>
+          <button onclick="copyHexOutput()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Copy Hex</button>
+          <button onclick="sendToDatapathSim()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+            Simulate in Datapath →
+          </button>
+        </div>
+      </div>
+
+      <!-- Field Cards (Decimal -> Binary per field) -->
+      <div id="w8-fields-container" class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Interactive 32-Bit Grid (Bits 31 down to 0) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold uppercase tracking-wider text-slate-400">32-Bit Binary Machine Code (Click any bit to flip 0 ↔ 1)</span>
+          <span class="font-mono text-slate-500">MSB [31] ────────────────────────► LSB [0]</span>
+        </div>
+        <div class="overflow-x-auto pb-1">
+          <div id="w8-bit-grid" class="min-w-[820px] grid gap-0.5 font-mono text-center select-none" style="grid-template-columns: repeat(32, minmax(0, 1fr));">
+            <!-- 32 bit cells populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: 4-Bit Nibble Grouping -> Hexadecimal Conversion -->
+      <div class="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Step 3 • Binary to Hex (Machine Code) Grouping</span>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Group the 32 bits into eight 4-bit nibbles from left to right to obtain the 8-digit hexadecimal machine code word.</p>
+        </div>
           <button onclick="copyHexOutput()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Copy Hex</button>
           <button onclick="sendToDatapathSim()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
             Simulate in Datapath →
@@ -1462,8 +1495,8 @@
       const nibbleSummary = nibbles.map(n => `${n.slice}<sub>2</sub>=${n.hexDigit}<sub>16</sub>`).join(', ');
       document.getElementById('w8-explanation-box').innerHTML = `
         <div><strong>1. Field Encoding (${info.formatLabel}):</strong> ${fieldSummary}.</div>
-        <div><strong>2. 32-Bit Binary Word:</strong> <code class="font-mono text-xs text-indigo-400">${current32Bits.match(/.{1,4}/g).join(' ')}</code></div>
-        <div><strong>3. Hexadecimal Conversion:</strong> ${nibbleSummary} → <strong class="text-indigo-400 font-mono">0x${hexStr}</strong>.</div>
+        <div><strong>2. 32-Bit Binary (Machine Code):</strong> <code class="font-mono text-xs text-indigo-400">${current32Bits.match(/.{1,4}/g).join(' ')}</code></div>
+        <div><strong>3. Hexadecimal (Machine Code) Conversion:</strong> ${nibbleSummary} → <strong class="text-indigo-400 font-mono">0x${hexStr}</strong>.</div>
       `;
     }
 
@@ -2100,5 +2133,15 @@
       renderW10();
     });
   </script>
+
+  <!-- Footer Credits -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800/90 bg-white/80 dark:bg-[#0f172a]/80 py-4 px-4 sm:px-8">
+    <div class="max-w-[1360px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div>ARM LEGv8 Visual Architecture Simulator • ECE4206 (Chapters 2 &amp; 4)</div>
+      <div class="font-semibold text-slate-700 dark:text-slate-300">
+        Created by <span class="text-indigo-600 dark:text-indigo-400 font-bold">Nada Yehia</span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
