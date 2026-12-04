@@ -102,9 +102,9 @@
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800/90 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white font-bold shadow-md">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white font-bold shadow-md shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
           </svg>
@@ -120,30 +120,53 @@
         </div>
       </div>
 
-      <!-- Module Tabs -->
-      <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
-        <button id="tab-btn-w8" onclick="switchTab('w8')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
-          Week 8: Instruction Encoding &amp; Conversion
-        </button>
-        <button id="tab-btn-w10" onclick="switchTab('w10')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          Week 10 &amp; 11: Single-Cycle Datapath Simulator
-        </button>
-      </div>
-
-      <!-- Truth Tables & Theme Toggle -->
+      <!-- Theme Toggle -->
       <div class="flex items-center gap-2">
-        <button onclick="toggleTruthTablesModal()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-xs font-bold transition cursor-pointer">
-          Week 11 Truth Tables
-        </button>
-        <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+        <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">
           <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           <svg id="theme-icon-moon" class="w-5 h-5 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- Main Navigation Tabs -->
+  <div class="max-w-[1360px] w-full mx-auto px-4 sm:px-8 pt-6">
+    <!-- Elevated Clickable Mode Switcher Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <button id="tab-btn-w8" onclick="switchTab('w8')" class="group text-left p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20 hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-mono font-extrabold text-sm shrink-0">W8</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-extrabold">Week 8: Instruction Encoding &amp; Conversion</span>
+            </div>
+            <p id="tab-sub-w8" class="text-xs text-indigo-100 mt-0.5">Assembly ↔ Machine Code (Hex / Binary) &amp; Bit Field Breakdown</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="tab-pill-w8" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 text-white">Active</span>
+          <span class="text-base font-bold group-hover:translate-x-0.5 transition-transform">→</span>
+        </div>
+      </button>
+
+      <button id="tab-btn-w10" onclick="switchTab('w10')" class="group text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-slate-800 dark:text-slate-200 hover:border-amber-500/60 hover:-translate-y-0.5 shadow-sm transition-all cursor-pointer flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div id="tab-badge-w10" class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center font-mono font-extrabold text-xs shrink-0">W10/11</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-extrabold">Week 10 &amp; 11: Single-Cycle Datapath Simulator</span>
+            </div>
+            <p id="tab-sub-w10" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Interactive Hardware Execution, Mux Selectors &amp; Control Signals</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="tab-pill-w10" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Click to switch</span>
+          <span class="text-base font-bold group-hover:translate-x-0.5 transition-transform">→</span>
+        </div>
+      </button>
+    </div>
+  </div>
 
   <!-- Toast / Status Notification Banner (Replaces alert()) -->
   <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-md px-4 py-3 rounded-xl shadow-2xl border border-rose-500/40 bg-slate-900 text-white text-xs sm:text-sm flex items-center gap-3">
@@ -154,57 +177,57 @@
   <!-- ===================================================================== -->
   <!-- TAB 1: WEEK 8 — CLEAN, FOCUSED INSTRUCTION CONVERSION SIMULATOR       -->
   <!-- ===================================================================== -->
-  <main id="panel-w8" class="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+  <main id="panel-w8" class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 space-y-8">
 
-    <!-- Step 1 Card: Input & Lecture Presets -->
+    <!-- Step 1 Card: Instruction Input & Direction Toggle -->
     <section class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">Step 1 • Input Instruction</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">LEGv8 Assembly ↔ Hex / Binary (Machine Code) Converter</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Enter an assembly line or paste 32-bit Hex / Binary (Machine Code) to see every field translated step by step.</p>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Assembly ↔ Machine Code (Hex / Binary) Converter</h2>
         </div>
 
-        <!-- Direction Switch -->
-        <div class="flex rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold">
-          <button id="w8-dir-asm" onclick="setW8Direction('asm')" class="px-4 py-2 rounded-lg bg-indigo-600 text-white transition">Assembly → Machine Code</button>
-          <button id="w8-dir-bin" onclick="setW8Direction('bin')" class="px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition">Hex / Binary (Machine Code) → Assembly</button>
+        <!-- Clean Direction Switch -->
+        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold">
+          <button id="w8-dir-asm" onclick="setW8Direction('asm')" class="px-4 py-2 rounded-lg bg-indigo-600 text-white transition cursor-pointer">Assembly → Machine Code</button>
+          <button id="w8-dir-bin" onclick="setW8Direction('bin')" class="px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition cursor-pointer">Machine Code (Hex / Binary) → Assembly</button>
         </div>
       </div>
 
-      <!-- Assembly Input Mode -->
+      <!-- Input Box A: Assembly to Binary/Hex -->
       <div id="w8-asm-box" class="space-y-3">
         <div class="flex flex-col sm:flex-row gap-3">
-          <input id="w8-asm-input" type="text" value="ADD X9, X20, X21" placeholder="e.g., ADD X9, X20, X21 or LDUR X1, [X2, #8]"
+          <input id="w8-asm-input" type="text" value="ADD X9, X20, X21" placeholder="e.g., ADD X9, X20, X21  or  LDUR X1, [X2, #8]"
             onkeydown="if(event.key==='Enter') convertFromAssembly()"
-            class="flex-1 font-mono text-base px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button onclick="convertFromAssembly()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
-            Convert to Hex / Binary (Machine Code)
+            class="flex-1 px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button onclick="convertFromAssembly()" class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base shadow-sm transition cursor-pointer">
+            Encode Instruction
           </button>
         </div>
-        <div id="w8-error-box" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5 font-mono"></div>
+        <div id="w8-error-box" class="hidden text-xs sm:text-sm text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5"></div>
       </div>
 
-      <!-- Machine Code Input Mode -->
+      <!-- Input Box B: Hex/Binary to Assembly -->
       <div id="w8-bin-box" class="hidden space-y-3">
         <div class="flex flex-col sm:flex-row gap-3">
-          <input id="w8-machine-input" type="text" value="8B150289" placeholder="Enter Hex / Binary (Machine Code), e.g., 0x8B150289 or 32 bits"
+          <input id="w8-machine-input" type="text" value="8B150289" placeholder="Enter 8-digit Hex (8B150289) or 32-bit Binary machine code"
             onkeydown="if(event.key==='Enter') convertFromMachine()"
-            class="flex-1 font-mono text-base px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-          <button onclick="convertFromMachine()" class="px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+            class="flex-1 px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <button onclick="convertFromMachine()" class="px-6 py-3.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm sm:text-base shadow-sm transition cursor-pointer">
             Decode Machine Code
           </button>
         </div>
-        <div id="w8-bin-error-box" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5 font-mono"></div>
+        <div id="w8-bin-error-box" class="hidden text-xs sm:text-sm text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5"></div>
       </div>
 
-      <!-- Clean Lecture Examples Row -->
-      <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-semibold text-slate-400">Lecture Examples (Click any card to load &amp; inspect format):</span>
-          <span class="text-slate-500 font-mono">Special Regs: XZR = X31 (11111), SP = X28, LR = X30</span>
+      <!-- Representative Lecture Examples (One per Instruction Format) -->
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Lecture Examples (One Representative per Instruction Format):</span>
+          <span class="text-[11px] text-slate-500">Click any format card to load &amp; inspect</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <!-- R-Type Arithmetic -->
           <button onclick="loadW8Preset('ADD X9, X20, X21')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-indigo-500/10 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
             <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">ADD X9, X20, X21</div>
@@ -212,40 +235,7 @@
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">R-Type (Arithmetic)</span>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUB, AND, ORR, EOR</span> (11-5-6-5-5 bits)
-            </p>
-          </button>
-
-          <!-- D-Type Load -->
-          <button onclick="loadW8Preset('LDUR X1, [X2, #8]')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
-            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">LDUR X1, [X2, #8]</div>
-            <div>
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">D-Type (Load)</span>
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">STUR</span> (11-9-2-5-5 bits)
-            </p>
-          </button>
-
-          <!-- D-Type Store -->
-          <button onclick="loadW8Preset('STUR X9, [X10, #240]')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
-            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">STUR X9, [X10, #240]</div>
-            <div>
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">D-Type (Store)</span>
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">LDUR</span> (11-9-2-5-5 bits)
-            </p>
-          </button>
-
-          <!-- I-Type Immediate -->
-          <button onclick="loadW8Preset('ADDI X9, X9, #1')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-cyan-500/10 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
-            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">ADDI X9, X9, #1</div>
-            <div>
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">I-Type (Immediate)</span>
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUBI, ANDI, ORRI, EORI</span> (10-12-5-5 bits)
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUB, AND, ORR, EOR</span> (11-5-6-5-5 bit layout)
             </p>
           </button>
 
@@ -256,7 +246,29 @@
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">R-Type (Shift)</span>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">LSR</span> (uses 6-bit <span class="font-mono">shamt</span>, <span class="font-mono">Rm=0</span>)
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">LSR</span> (uses 6-bit <span class="font-mono">shamt</span> field, <span class="font-mono">Rm=0</span>)
+            </p>
+          </button>
+
+          <!-- I-Type Immediate -->
+          <button onclick="loadW8Preset('ADDI X9, X9, #1')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-cyan-500/10 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
+            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">ADDI X9, X9, #1</div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">I-Type (Immediate)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUBI, ANDI, ORRI, EORI</span> (10-bit op, 12-bit imm)
+            </p>
+          </button>
+
+          <!-- D-Type Data Transfer -->
+          <button onclick="loadW8Preset('LDUR X1, [X2, #8]')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
+            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">LDUR X1, [X2, #8]</div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">D-Type (Memory)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">STUR</span> (11-bit op, 9-bit offset, 2-bit op2)
             </p>
           </button>
 
@@ -272,7 +284,7 @@
           </button>
 
           <!-- B-Type Unconditional Branch -->
-          <button onclick="loadW8Preset('B 10000')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-purple-500/10 border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 transition flex flex-col justify-between gap-2 cursor-pointer sm:col-span-2 lg:col-span-2">
+          <button onclick="loadW8Preset('B 10000')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-purple-500/10 border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
             <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">B 10000</div>
             <div>
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30">B-Type (Uncond. Branch)</span>
@@ -306,7 +318,7 @@
             <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Hex / Binary (Machine Code)</div>
             <div id="w8-hex-final" class="font-mono font-extrabold text-lg sm:text-xl text-indigo-400 tracking-wider">0x8B150289</div>
           </div>
-          <button onclick="copyHexOutput()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Copy Hex</button>
+          <button onclick="copyHexOutput()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition cursor-pointer">Copy Hex</button>
           <button onclick="sendToDatapathSim()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
             Simulate in Datapath →
           </button>
@@ -337,37 +349,6 @@
           <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Step 3 • Binary to Hex (Machine Code) Grouping</span>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Group the 32 bits into eight 4-bit nibbles from left to right to obtain the 8-digit hexadecimal machine code word.</p>
         </div>
-          <button onclick="copyHexOutput()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Copy Hex</button>
-          <button onclick="sendToDatapathSim()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
-            Simulate in Datapath →
-          </button>
-        </div>
-      </div>
-
-      <!-- Field Cards (Decimal -> Binary per field) -->
-      <div id="w8-fields-container" class="grid grid-cols-2 sm:grid-cols-5 gap-4">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- Interactive 32-Bit Grid (Bits 31 down to 0) -->
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-bold uppercase tracking-wider text-slate-400">32-Bit Instruction Word (Click any bit to flip 0 ↔ 1)</span>
-          <span class="font-mono text-slate-500">MSB [31] ────────────────────────► LSB [0]</span>
-        </div>
-        <div class="overflow-x-auto pb-1">
-          <div id="w8-bit-grid" class="min-w-[820px] grid gap-0.5 font-mono text-center select-none" style="grid-template-columns: repeat(32, minmax(0, 1fr));">
-            <!-- 32 bit cells populated dynamically -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Step 3: 4-Bit Nibble Grouping -> Hexadecimal Conversion -->
-      <div class="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Step 3 • Binary to Hexadecimal Grouping</span>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Group the 32 bits into eight 4-bit nibbles from left to right to obtain the 8-digit hexadecimal machine word.</p>
-        </div>
 
         <!-- 8 Nibbles Visual Row -->
         <div id="w8-nibbles-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-3">
@@ -380,31 +361,6 @@
         </div>
       </div>
     </section>
-
-    <!-- Collapsible Instruction Set Reference -->
-    <details class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-      <summary class="text-sm font-bold text-slate-900 dark:text-white cursor-pointer select-none flex items-center justify-between">
-        <span>Supported LEGv8 Instruction Formats &amp; Opcodes (Week 8 Reference)</span>
-        <span class="text-xs text-slate-400 font-normal">Click to expand / collapse</span>
-      </summary>
-      <div class="overflow-x-auto mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-        <table class="w-full text-left border-collapse text-xs font-mono">
-          <thead>
-            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400">
-              <th class="py-2 px-3">Instruction</th>
-              <th class="py-2 px-3">Format</th>
-              <th class="py-2 px-3">Opcode (Dec)</th>
-              <th class="py-2 px-3">Opcode (Bin)</th>
-              <th class="py-2 px-3">Bit Field Partitioning (32 bits)</th>
-              <th class="py-2 px-3">Syntax Example</th>
-            </tr>
-          </thead>
-          <tbody id="w8-ref-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70">
-            <!-- Populated by JS -->
-          </tbody>
-        </table>
-      </div>
-    </details>
   </main>
 
   <!-- ===================================================================== -->
@@ -916,6 +872,111 @@
     <!-- ===================================================================== -->
   </main>
 
+  <!-- Unified Side-by-Side Lecture Quick References Bar (Bottom of Page) -->
+  <section class="max-w-[1360px] w-full mx-auto px-4 sm:px-8 pb-8">
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/80 dark:bg-[#111827]/90 p-3.5 sm:p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Lecture Quick References (Available Across All Tabs)</span>
+        <span class="text-[11px] text-slate-500">Click either reference card to inspect</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Left Reference Card: Week 8 Formats & Opcodes -->
+        <button id="w8-ref-toggle-btn" onclick="toggleW8RefDrawer()" class="group text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/90 hover:border-indigo-500/60 hover:bg-indigo-500/5 transition flex items-center justify-between gap-3 cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-400 transition">
+                Supported LEGv8 Instruction Formats &amp; Opcodes
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                Week 8 Reference • Click to expand / collapse
+              </div>
+            </div>
+          </div>
+          <span id="w8-ref-chevron" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-400 font-mono text-xs font-bold shrink-0 transition-transform">
+            ▼ Show
+          </span>
+        </button>
+
+        <!-- Right Reference Card: Week 11 Truth Tables -->
+        <button onclick="toggleTruthTablesModal()" class="group text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/90 hover:border-sky-500/60 hover:bg-sky-500/5 transition flex items-center justify-between gap-3 cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-sky-400 transition">
+                Week 11 Truth Tables &amp; Control Signals
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                Week 11 Reference • Click to view Control &amp; ALU tables
+              </div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 font-mono text-xs font-bold shrink-0">
+            Open ↗
+          </span>
+        </button>
+      </div>
+
+      <!-- Expandable Week 8 Formats & Opcodes Reference Drawer (Inside Unified Reference Box) -->
+      <div id="w8-ref-drawer" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800 space-y-4">
+        <!-- 6 Instruction Formats Overview (Week 8 Slides 13-14) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px] font-mono">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-indigo-400">R-Format</div>
+            <div class="text-slate-500 dark:text-slate-400 mt-0.5">11 | 5 | 6 | 5 | 5</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-cyan-400">I-Format</div>
+            <div class="text-slate-500 dark:text-slate-400 mt-0.5">10 | 12 | 5 | 5</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-emerald-400">D-Format</div>
+            <div class="text-slate-500 dark:text-slate-400 mt-0.5">11 | 9 | 2 | 5 | 5</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-purple-400">B-Format</div>
+            <div class="text-slate-500 dark:text-slate-400 mt-0.5">6 | 26</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-rose-400">CB-Format</div>
+            <div class="text-slate-500 dark:text-slate-400 mt-0.5">8 | 19 | 5</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-amber-400">IW-Format</div>
+            <div class="text-slate-500 dark:text-slate-400 mt-0.5">11 | 16 | 5</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left border-collapse text-xs font-mono">
+            <thead class="bg-slate-100 dark:bg-slate-900">
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2 px-3">Instruction</th>
+                <th class="py-2 px-3">Format</th>
+                <th class="py-2 px-3">Opcode (Dec)</th>
+                <th class="py-2 px-3">Opcode (Bin)</th>
+                <th class="py-2 px-3">Bit Field Partitioning (32 bits)</th>
+                <th class="py-2 px-3">Syntax Example (Click to load)</th>
+              </tr>
+            </thead>
+            <tbody id="w8-ref-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div id="w11-truth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl max-w-5xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -1039,19 +1100,44 @@
       const p10 = document.getElementById('panel-w10');
       const b8 = document.getElementById('tab-btn-w8');
       const b10 = document.getElementById('tab-btn-w10');
+      const sub8 = document.getElementById('tab-sub-w8');
+      const sub10 = document.getElementById('tab-sub-w10');
+      const pill8 = document.getElementById('tab-pill-w8');
+      const pill10 = document.getElementById('tab-pill-w10');
 
       if (tab === 'w8') {
         p8.classList.remove('hidden');
         p10.classList.add('hidden');
-        b8.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-sm";
-        b10.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+        b8.className = "group text-left p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20 hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between gap-3";
+        sub8.className = "text-xs text-indigo-100 mt-0.5";
+        pill8.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 text-white";
+        pill8.textContent = "Active";
+
+        b10.className = "group text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-slate-800 dark:text-slate-200 hover:border-amber-500/60 hover:-translate-y-0.5 shadow-sm transition-all cursor-pointer flex items-center justify-between gap-3";
+        sub10.className = "text-xs text-slate-500 dark:text-slate-400 mt-0.5";
+        pill10.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400";
+        pill10.textContent = "Click to switch";
       } else {
         p8.classList.add('hidden');
         p10.classList.remove('hidden');
-        b10.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-amber-500 text-slate-950 shadow-sm";
-        b8.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+        b10.className = "group text-left p-4 rounded-2xl border-2 border-amber-400 bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between gap-3";
+        sub10.className = "text-xs text-slate-900/80 font-medium mt-0.5";
+        pill10.className = "text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-950/15 text-slate-950";
+        pill10.textContent = "Active";
+
+        b8.className = "group text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] text-slate-800 dark:text-slate-200 hover:border-indigo-500/60 hover:-translate-y-0.5 shadow-sm transition-all cursor-pointer flex items-center justify-between gap-3";
+        sub8.className = "text-xs text-slate-500 dark:text-slate-400 mt-0.5";
+        pill8.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400";
+        pill8.textContent = "Click to switch";
         renderW10();
       }
+    }
+
+    function toggleW8RefDrawer() {
+      const drawer = document.getElementById('w8-ref-drawer');
+      const chev = document.getElementById('w8-ref-chevron');
+      const isHidden = drawer.classList.toggle('hidden');
+      chev.textContent = isHidden ? '▼ Show' : '▲ Hide';
     }
 
     function toggleTheme() {
@@ -1164,6 +1250,7 @@
     }
 
     function loadW8Preset(asm) {
+      switchTab('w8');
       setW8Direction('asm');
       document.getElementById('w8-asm-input').value = asm;
       convertFromAssembly();
