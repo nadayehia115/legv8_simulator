@@ -463,24 +463,30 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
           <button id="step-btn-1" onclick="setW10Step(1)" class="step-card text-left p-3 rounded-xl border-2 border-amber-500 bg-amber-500/15 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">
-            <div class="text-[10px] font-mono font-bold text-amber-400">STEP 1 • IF</div>
-            <div class="text-xs font-extrabold mt-0.5">Instruction Fetch</div>
+            <div class="text-[10px] font-mono font-bold text-amber-400">STEP 1</div>
+            <div class="text-xs font-extrabold mt-0.5">Instruction Fetch (IF)</div>
           </button>
           <button id="step-btn-2" onclick="setW10Step(2)" class="step-card text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-400 transition cursor-pointer">
-            <div class="text-[10px] font-mono font-bold text-sky-400">STEP 2 • ID</div>
-            <div class="text-xs font-extrabold mt-0.5">Decode &amp; Reg Read</div>
+            <div class="text-[10px] font-mono font-bold text-sky-400">STEP 2</div>
+            <div class="text-xs font-extrabold mt-0.5">Instruction Decode (ID)</div>
           </button>
           <button id="step-btn-3" onclick="setW10Step(3)" class="step-card text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-400 transition cursor-pointer">
-            <div class="text-[10px] font-mono font-bold text-amber-400">STEP 3 • EX</div>
-            <div class="text-xs font-extrabold mt-0.5">ALU Execution</div>
+            <div class="text-[10px] font-mono font-bold text-amber-400">STEP 3</div>
+            <div class="text-xs font-extrabold mt-0.5">Execute (EX)</div>
           </button>
           <button id="step-btn-4" onclick="setW10Step(4)" class="step-card text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-400 transition cursor-pointer">
-            <div class="text-[10px] font-mono font-bold text-rose-400">STEP 4 • MEM</div>
-            <div class="text-xs font-extrabold mt-0.5">Memory Access</div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-mono font-bold text-rose-400">STEP 4</span>
+              <span id="step-badge-4-idle" class="hidden text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400">IDLE</span>
+            </div>
+            <div class="text-xs font-extrabold mt-0.5">Memory Access (MEM)</div>
           </button>
           <button id="step-btn-5" onclick="setW10Step(5)" class="step-card text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-400 transition cursor-pointer">
-            <div class="text-[10px] font-mono font-bold text-emerald-400">STEP 5 • WB</div>
-            <div class="text-xs font-extrabold mt-0.5">Write Back &amp; PC</div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-mono font-bold text-emerald-400">STEP 5</span>
+              <span id="step-badge-5-idle" class="hidden text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400">NO REG WB</span>
+            </div>
+            <div class="text-xs font-extrabold mt-0.5">Write Back (WB)</div>
           </button>
         </div>
       </div>
@@ -1393,13 +1399,6 @@
       }
     }
 
-    function loadW8Preset(asm) {
-      switchTab('w8');
-      setW8Direction('asm');
-      document.getElementById('w8-asm-input').value = asm;
-      convertFromAssembly();
-    }
-
     function encodeAssemblyString(raw) {
       const clean = raw.replace(/\/\/.*$/, '').trim();
       if (!clean) throw new Error('Please enter a LEGv8 assembly instruction.');
@@ -1919,6 +1918,18 @@
     function renderW10() {
       const ctx = analyzeInstructionForDatapath(w10State.asm);
       const step = w10State.step;
+
+      // Update subtle IDLE status badges on Step 4 (MEM) and Step 5 (WB)
+      const memIdleBadge = document.getElementById('step-badge-4-idle');
+      if (memIdleBadge) {
+        const isMemIdle = (ctx.signals.MemRead.val === '0' && ctx.signals.MemWrite.val === '0');
+        memIdleBadge.classList.toggle('hidden', !isMemIdle);
+      }
+      const wbIdleBadge = document.getElementById('step-badge-5-idle');
+      if (wbIdleBadge) {
+        const isWbNoReg = (ctx.signals.RegWrite.val === '0');
+        wbIdleBadge.classList.toggle('hidden', !isWbNoReg);
+      }
 
       // Highlight matching column in Week 11 Truth Table modal
       ['R', 'LDUR', 'STUR', 'CBZ'].forEach(col => {
