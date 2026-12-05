@@ -389,19 +389,19 @@
         <!-- Instruction Presets, Custom Input & Reference Buttons -->
         <div class="flex flex-wrap items-center gap-2.5">
           <select id="w10-preset-select" onchange="loadW10Preset(this.value)" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
-            <optgroup label="Week 10 & 11: R-Format Arithmetic">
-              <option value="ADD X1, X2, X3">W10 Slide 8: ADD X1, X2, X3</option>
-              <option value="SUB X4, X2, X3">W11 Slide 17: SUB X4, X2, X3</option>
-              <option value="AND X5, X2, X3">W11 Slide 17: AND X5, X2, X3</option>
-              <option value="ORR X6, X2, X3">W11 Slide 17: ORR X6, X2, X3</option>
+            <optgroup label="R-Format Arithmetic">
+              <option value="ADD X1, X2, X3">ADD X1, X2, X3</option>
+              <option value="SUB X4, X2, X3">SUB X4, X2, X3</option>
+              <option value="AND X5, X2, X3">AND X5, X2, X3</option>
+              <option value="ORR X6, X2, X3">ORR X6, X2, X3</option>
             </optgroup>
-            <optgroup label="Week 11: D-Format Load & Store">
-              <option value="LDUR X1, [X2, #8]">W11 Slide 7–8: LDUR X1, [X2, #8]</option>
-              <option value="STUR X1, [X2, #8]">W11 Slide 20: STUR X1, [X2, #8]</option>
+            <optgroup label="D-Format Load & Store">
+              <option value="LDUR X1, [X2, #8]">LDUR X1, [X2, #8]</option>
+              <option value="STUR X1, [X2, #8]">STUR X1, [X2, #8]</option>
             </optgroup>
-            <optgroup label="Week 11: Conditional Branch (CBZ)">
-              <option value="CBZ X1, #3">W11 Slide 13–14: CBZ X1, #3 (Taken: X1=0)</option>
-              <option value="CBZ X2, #3">W11 Slide 13: CBZ X2, #3 (Not Taken: X2≠0)</option>
+            <optgroup label="Conditional Branch (CBZ)">
+              <option value="CBZ X1, #3">CBZ X1, #3 (Taken: X1=0)</option>
+              <option value="CBZ X2, #3">CBZ X2, #3 (Not Taken: X2≠0)</option>
             </optgroup>
           </select>
 
@@ -416,36 +416,9 @@
         </div>
       </div>
 
-      <!-- Register & Memory Values Editor (Always Visible) -->
-      <div id="w10-reg-editor" class="pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs font-mono">
-        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-          <label class="text-slate-400 block">PC (Dec)</label>
-          <input type="number" id="reg-PC" value="100" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-amber-400 focus:outline-none">
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-          <label class="text-slate-400 block">X1 (CBZ=0 / Dst)</label>
-          <input type="number" id="reg-X1" value="0" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-emerald-400 focus:outline-none">
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-          <label class="text-slate-400 block">X2 (Src / Base)</label>
-          <input type="number" id="reg-X2" value="200" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-cyan-400 focus:outline-none">
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-          <label class="text-slate-400 block">X3 (Src 2)</label>
-          <input type="number" id="reg-X3" value="16" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-cyan-400 focus:outline-none">
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-          <label class="text-slate-400 block">X9</label>
-          <input type="number" id="reg-X9" value="99" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-cyan-400 focus:outline-none">
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-          <label class="text-slate-400 block">X10</label>
-          <input type="number" id="reg-X10" value="1000" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-cyan-400 focus:outline-none">
-        </div>
-        <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-          <label class="text-slate-400 block">Mem[Addr]</label>
-          <input type="number" id="mem-val" value="99" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-rose-400 focus:outline-none">
-        </div>
+      <!-- Register & Memory Values Editor (Dynamic: Only Active Registers & Memory) -->
+      <div id="w10-reg-editor" class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 text-xs font-mono">
+        <!-- Populated dynamically based on the active instruction -->
       </div>
 
       <!-- 5-Stage Step Selector Bar -->
@@ -841,35 +814,47 @@
     </section>
 
     <!-- Bottom Two-Column Spacious Cards: What Happens + Control Signals Rationale -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Left: What Happens in This Step (5 cols) -->
-      <div class="lg:col-span-5 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
-        <div class="flex items-center justify-between">
-          <span id="w10-step-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono text-xs font-bold">STEP 1 OF 5 • IF</span>
-          <span id="w10-instr-type-tag" class="text-xs font-semibold text-slate-400">R-Format Instruction</span>
-        </div>
-        <h3 id="w10-step-title" class="text-lg font-extrabold text-slate-900 dark:text-white">1. Instruction Fetch &amp; PC Increment</h3>
-        <p id="w10-step-desc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          The 32-bit instruction is fetched from Instruction Memory at the address held in the Program Counter (PC), while the upper Adder simultaneously computes PC + 4.
-        </p>
-        <div class="space-y-1.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Register Transfer Operations (RTL)</div>
-          <div id="w10-rtl-box" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs text-cyan-600 dark:text-cyan-300 space-y-1.5">
-            <!-- Hardware Register Transfer Notation -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: What Happens in This Step (4 cols) -->
+      <div class="lg:col-span-4 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5 flex flex-col justify-between">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="w10-step-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono text-[11px] font-bold">STEP 1 OF 5 • IF</span>
+            <span id="w10-instr-type-tag" class="text-[11px] font-semibold text-slate-400">R-Format Instruction</span>
           </div>
+          <h3 id="w10-step-title" class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">1. Instruction Fetch &amp; PC Increment</h3>
+          <p id="w10-step-desc" class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            The 32-bit instruction is fetched from Instruction Memory at the address held in the Program Counter (PC), while the upper Adder simultaneously computes PC + 4.
+          </p>
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Register Transfer Operations (RTL)</div>
+            <div id="w10-rtl-box" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-[11px] text-cyan-600 dark:text-cyan-300 space-y-1">
+              <!-- Hardware Register Transfer Notation -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Prev / Next Navigation Buttons inside Left Card -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <button onclick="prevW10Step()" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold transition cursor-pointer">
+            ← Prev Step
+          </button>
+          <button onclick="nextW10Step()" class="flex-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
+            Next Step →
+          </button>
         </div>
       </div>
 
-      <!-- Right: Control Signals & "WHY" Table (7 cols) -->
-      <div class="lg:col-span-7 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+      <!-- Right: Control Signals & "WHY" Table (8 cols, all 10 signals visible without scrolling) -->
+      <div class="lg:col-span-8 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Control Signals &amp; Hardware Rationale (Why?)</h3>
             <p class="text-xs text-slate-400">Highlighted cards show signals directly governing the current execution stage.</p>
           </div>
-          <button onclick="toggleTruthTablesModal()" class="text-xs font-semibold text-sky-400 hover:underline">View Full Truth Tables →</button>
+          <button onclick="toggleTruthTablesModal()" class="text-xs font-semibold text-sky-400 hover:underline cursor-pointer">View Full Truth Tables →</button>
         </div>
-        <div id="w10-signals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
+        <div id="w10-signals-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
           <!-- Populated dynamically -->
         </div>
       </div>
@@ -996,10 +981,10 @@
         </div>
 
         <div class="p-6 overflow-y-auto space-y-8 text-xs">
-          <!-- Table 1: Main Control Unit Truth Table (Week 11 Slide 20) -->
+          <!-- Table 1: Main Control Unit Truth Table -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
-              <h4 class="text-sm font-bold text-slate-900 dark:text-white">1. Main Control Unit Truth Table (Week 11 Slide 20)</h4>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">1. Main Control Unit Truth Table</h4>
               <span class="text-slate-400">Active instruction row is highlighted</span>
             </div>
             <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
@@ -1020,10 +1005,10 @@
             </div>
           </div>
 
-          <!-- Table 2: ALU Control Encoding & Derivation (Week 11 Slides 16-17) -->
+          <!-- Table 2: ALU Control Encoding & Derivation -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-5 space-y-2.5">
-              <h4 class="text-sm font-bold text-slate-900 dark:text-white">2. ALU Control Lines (Slide 16)</h4>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">2. ALU Control Lines</h4>
               <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table class="w-full text-left font-mono border-collapse">
                   <thead class="bg-slate-100 dark:bg-slate-900 text-slate-400">
@@ -1045,7 +1030,7 @@
             </div>
 
             <div class="lg:col-span-7 space-y-2.5">
-              <h4 class="text-sm font-bold text-slate-900 dark:text-white">3. How ALUOp + Opcode Derives ALU Control (Slide 17)</h4>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">3. How ALUOp + Opcode Derives ALU Control</h4>
               <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table class="w-full text-left font-mono border-collapse">
                   <thead class="bg-slate-100 dark:bg-slate-900 text-slate-400">
@@ -1071,9 +1056,9 @@
             </div>
           </div>
 
-          <!-- Table 3: Effect of Each Control Signal (Week 11 Slide 15) -->
+          <!-- Table 3: Effect of Each Control Signal -->
           <div class="space-y-2.5">
-            <h4 class="text-sm font-bold text-slate-900 dark:text-white">4. Effect of Control Signals When Deasserted (0) vs. Asserted (1) (Slide 15)</h4>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">4. Effect of Control Signals When Deasserted (0) vs. Asserted (1)</h4>
             <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-100 dark:bg-slate-900 text-slate-400">
@@ -1209,19 +1194,73 @@
     const w10State = {
       asm: 'ADD X1, X2, X3',
       step: 1,
-      regs: { PC: 100, X1: 0, X2: 200, X3: 16, X9: 99, X10: 1000 },
+      regs: { PC: 100, X1: 0, X2: 200, X3: 16, X4: 0, X5: 0, X6: 0, X9: 99, X10: 1000 },
       memVal: 99
     };
 
-    function copyHexOutput() {
-      const text = document.getElementById('w8-hex-final').textContent;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(`Copied ${text} to clipboard!`);
+    function updateRegInput(key, rawVal) {
+      const num = parseInt(rawVal, 10) || 0;
+      if (key === 'PC') w10State.regs.PC = num;
+      else if (key === 'MEM') w10State.memVal = num;
+      else w10State.regs[key] = num;
+      renderW10();
+    }
+
+    function renderActiveStateInputs(ctx) {
+      const container = document.getElementById('w10-reg-editor');
+      if (!container) return;
+      const mn = ctx.info.mnemonic;
+      const items = [
+        { key: 'PC', label: 'PC (Dec)', val: w10State.regs.PC, color: 'text-amber-400', readonly: false }
+      ];
+
+      const regList = [];
+      if (['ADD', 'SUB', 'AND', 'ORR'].includes(mn)) {
+        regList.push({ num: ctx.rd, role: 'Dst' });
+        regList.push({ num: ctx.rn, role: 'Src 1' });
+        regList.push({ num: ctx.rm, role: 'Src 2' });
+      } else if (mn === 'LDUR') {
+        regList.push({ num: ctx.rd, role: 'Dst' });
+        regList.push({ num: ctx.rn, role: 'Base' });
+      } else if (mn === 'STUR') {
+        regList.push({ num: ctx.rm, role: 'Src' });
+        regList.push({ num: ctx.rn, role: 'Base' });
+      } else if (mn === 'CBZ') {
+        regList.push({ num: ctx.rm, role: 'Test' });
+      }
+
+      const seen = new Set();
+      regList.forEach(r => {
+        if (seen.has(r.num)) return;
+        seen.add(r.num);
+        const name = r.num === 31 ? 'XZR' : `X${r.num}`;
+        const val = getRegVal(r.num);
+        items.push({
+          key: name,
+          label: `${name} (${r.role})`,
+          val,
+          color: r.role === 'Dst' ? 'text-emerald-400' : 'text-cyan-400',
+          readonly: r.num === 31
+        });
+      });
+
+      if (mn === 'LDUR' || mn === 'STUR') {
+        items.push({
+          key: 'MEM',
+          label: `Mem[${ctx.aluRes}]`,
+          val: w10State.memVal,
+          color: 'text-rose-400',
+          readonly: false
+        });
+      }
+
+      container.innerHTML = items.map(it => `
+        <div class="min-w-[130px] flex-1 sm:flex-initial bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <label class="text-slate-400 block">${it.label}</label>
+          <input type="number" value="${it.val}" ${it.readonly ? 'disabled' : `onchange="updateRegInput('${it.key}', this.value)"`}
+            class="w-full bg-transparent font-bold ${it.color} focus:outline-none">
+        </div>
+      `).join('');
     }
 
     function sendToDatapathSim() {
@@ -1253,21 +1292,6 @@
       } catch (e) {
         showToast(e.message);
       }
-    }
-
-    function toggleRegEditor() {
-      document.getElementById('w10-reg-editor').classList.toggle('hidden');
-    }
-
-    function updateStateFromInputs() {
-      w10State.regs.PC = parseInt(document.getElementById('reg-PC').value, 10) || 0;
-      w10State.regs.X1 = parseInt(document.getElementById('reg-X1').value, 10) || 0;
-      w10State.regs.X2 = parseInt(document.getElementById('reg-X2').value, 10) || 0;
-      w10State.regs.X3 = parseInt(document.getElementById('reg-X3').value, 10) || 0;
-      w10State.regs.X9 = parseInt(document.getElementById('reg-X9').value, 10) || 0;
-      w10State.regs.X10 = parseInt(document.getElementById('reg-X10').value, 10) || 0;
-      w10State.memVal = parseInt(document.getElementById('mem-val').value, 10) || 0;
-      renderW10();
     }
 
     function initW8StaticTables() {
@@ -1918,6 +1942,7 @@
     function renderW10() {
       const ctx = analyzeInstructionForDatapath(w10State.asm);
       const step = w10State.step;
+      renderActiveStateInputs(ctx);
 
       // Update subtle IDLE status badges on Step 4 (MEM) and Step 5 (WB)
       const memIdleBadge = document.getElementById('step-badge-4-idle');
@@ -2288,10 +2313,10 @@
           ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
           : (obj.val.includes('X') ? 'bg-slate-500/15 text-slate-400 border-slate-500/30' : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30');
         return `
-          <div class="p-3 rounded-xl border ${isRelevant ? 'border-sky-500/50 bg-sky-500/5' : 'border-slate-200/60 dark:border-slate-800/60 opacity-45'} transition">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-mono text-xs font-bold text-slate-900 dark:text-white">${sigName}</span>
-              <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded border ${valColor}">${obj.val}</span>
+          <div class="p-2.5 rounded-xl border ${isRelevant ? 'border-sky-500/50 bg-sky-500/5' : 'border-slate-200/60 dark:border-slate-800/60 opacity-45'} transition">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <span class="font-mono text-[11px] font-bold text-slate-900 dark:text-white truncate" title="${sigName}">${sigName}</span>
+              <span class="font-mono text-[11px] font-extrabold px-1.5 py-0.2 rounded border shrink-0 ${valColor}">${obj.val}</span>
             </div>
             <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">${obj.why}</p>
           </div>
