@@ -314,7 +314,6 @@
             <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Hex / Binary (Machine Code)</div>
             <div id="w8-hex-final" class="font-mono font-extrabold text-lg sm:text-xl text-indigo-400 tracking-wider">0x8B150289</div>
           </div>
-          <button onclick="copyHexOutput()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition cursor-pointer">Copy Hex</button>
           <button onclick="sendToDatapathSim()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
             Simulate in Datapath →
           </button>
@@ -1692,23 +1691,37 @@
 
       // Render 32-Bit Interactive Grid
       const bitGrid = document.getElementById('w8-bit-grid');
+      const isNonShiftRType = isaEntry && isaEntry.format === 'R';
       let bitHtml = '';
       let bitCursor = 0;
       info.fields.forEach(f => {
+        const isLockedShamt = isNonShiftRType && f.name === 'shamt';
         for (let i = 0; i < f.bits.length; i++) {
           const bitIdx = 31 - bitCursor;
           const globalPos = bitCursor;
           const bitVal = f.bits[i];
           const nibbleBorder = (bitIdx > 0 && bitIdx % 4 === 0) ? 'mr-2' : '';
-          bitHtml += `
-            <div onclick="toggleBit(${globalPos})" title="Bit ${bitIdx} (${f.name}) — Click to flip"
-              class="cursor-pointer group flex flex-col items-center ${nibbleBorder}">
-              <span class="text-[9px] text-slate-400 mb-1">${bitIdx}</span>
-              <div class="w-full py-2 rounded font-bold text-xs sm:text-sm ${f.color.cell} group-hover:brightness-110 transition">
-                ${bitVal}
+          if (isLockedShamt) {
+            bitHtml += `
+              <div title="Bit ${bitIdx} (shamt is fixed to 0 for ${info.mnemonic})"
+                class="cursor-not-allowed opacity-60 flex flex-col items-center ${nibbleBorder}">
+                <span class="text-[9px] text-slate-400 mb-1">${bitIdx}</span>
+                <div class="w-full py-2 rounded font-bold text-xs sm:text-sm ${f.color.cell}">
+                  ${bitVal}
+                </div>
               </div>
-            </div>
-          `;
+            `;
+          } else {
+            bitHtml += `
+              <div onclick="toggleBit(${globalPos})" title="Bit ${bitIdx} (${f.name}) — Click to flip"
+                class="cursor-pointer group flex flex-col items-center ${nibbleBorder}">
+                <span class="text-[9px] text-slate-400 mb-1">${bitIdx}</span>
+                <div class="w-full py-2 rounded font-bold text-xs sm:text-sm ${f.color.cell} group-hover:brightness-110 transition">
+                  ${bitVal}
+                </div>
+              </div>
+            `;
+          }
           bitCursor++;
         }
       });
