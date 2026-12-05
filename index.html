@@ -230,67 +230,67 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <!-- R-Type Arithmetic -->
           <button onclick="loadW8Preset('ADD X9, X20, X21')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-indigo-500/10 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
-            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">ADD X9, X20, X21</div>
+            <div data-asm="ADD X9, X20, X21" data-hex="0x8B150289" class="w8-preset-title font-mono text-sm font-bold text-slate-900 dark:text-white">ADD X9, X20, X21</div>
             <div>
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">R-Type (Arithmetic)</span>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUB, AND, ORR, EOR</span> (11-5-6-5-5 bit layout)
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUB, AND, ORR, EOR</span>
             </p>
           </button>
 
           <!-- R-Type Shift -->
           <button onclick="loadW8Preset('LSL X11, X19, #4')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-amber-500/10 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
-            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">LSL X11, X19, #4</div>
+            <div data-asm="LSL X11, X19, #4" data-hex="0xD360126B" class="w8-preset-title font-mono text-sm font-bold text-slate-900 dark:text-white">LSL X11, X19, #4</div>
             <div>
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">R-Type (Shift)</span>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">LSR</span> (uses 6-bit <span class="font-mono">shamt</span> field, <span class="font-mono">Rm=0</span>)
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">LSR</span>
             </p>
           </button>
 
           <!-- I-Type Immediate -->
           <button onclick="loadW8Preset('ADDI X9, X9, #1')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-cyan-500/10 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
-            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">ADDI X9, X9, #1</div>
+            <div data-asm="ADDI X9, X9, #1" data-hex="0x91000529" class="w8-preset-title font-mono text-sm font-bold text-slate-900 dark:text-white">ADDI X9, X9, #1</div>
             <div>
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">I-Type (Immediate)</span>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUBI, ANDI, ORRI, EORI</span> (10-bit op, 12-bit imm)
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">SUBI, ANDI, ORRI, EORI</span>
             </p>
           </button>
 
           <!-- D-Type Data Transfer -->
           <button onclick="loadW8Preset('LDUR X1, [X2, #8]')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
-            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">LDUR X1, [X2, #8]</div>
+            <div data-asm="LDUR X1, [X2, #8]" data-hex="0xF8408041" class="w8-preset-title font-mono text-sm font-bold text-slate-900 dark:text-white">LDUR X1, [X2, #8]</div>
             <div>
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">D-Type (Memory)</span>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">STUR</span> (11-bit op, 9-bit offset, 2-bit op2)
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">STUR</span>
             </p>
           </button>
 
           <!-- CB-Type Conditional Branch -->
           <button onclick="loadW8Preset('CBZ X1, #3')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-rose-500/10 border border-slate-200 dark:border-slate-800 hover:border-rose-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
-            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">CBZ X1, #3</div>
+            <div data-asm="CBZ X1, #3" data-hex="0xB4000061" class="w8-preset-title font-mono text-sm font-bold text-slate-900 dark:text-white">CBZ X1, #3</div>
             <div>
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">CB-Type (Cond. Branch)</span>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">CBNZ</span> (8-bit op, 19-bit offset, 5-bit Rt)
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">CBNZ</span>
             </p>
           </button>
 
           <!-- B-Type Unconditional Branch -->
           <button onclick="loadW8Preset('B 10000')" class="text-left p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-purple-500/10 border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 transition flex flex-col justify-between gap-2 cursor-pointer">
-            <div class="font-mono text-sm font-bold text-slate-900 dark:text-white">B 10000</div>
+            <div data-asm="B 10000" data-hex="0x14002710" class="w8-preset-title font-mono text-sm font-bold text-slate-900 dark:text-white">B 10000</div>
             <div>
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30">B-Type (Uncond. Branch)</span>
             </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">BL</span> (Branch with Link) — 6-bit opcode + 26-bit PC-relative address
+              <strong class="text-slate-700 dark:text-slate-300">Works like:</strong> <span class="font-mono">BL</span>
             </p>
           </button>
         </div>
@@ -303,14 +303,10 @@
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
         <div class="space-y-1.5">
           <div class="flex items-center gap-2.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-500">Step 2 • Bit Field Breakdown</span>
+            <span id="w8-step2-label" class="text-xs font-bold uppercase tracking-wider text-emerald-500">Step 2 • Bit Field Breakdown</span>
             <span id="w8-format-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">R-Format</span>
           </div>
           <h3 id="w8-decoded-asm" class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">ADD X9, X20, X21</h3>
-          <p id="w8-format-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">R-Type Instruction Format (32 bits): opcode (11) | Rm (5) | shamt (6) | Rn (5) | Rd (5)</p>
-          <p id="w8-siblings-banner" class="text-xs text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 rounded-lg px-3 py-1.5 inline-block">
-            <strong>Format Family:</strong> R-Type (Arithmetic) — Works identically to <span class="font-mono font-semibold">SUB, AND, ORR, EOR</span>
-          </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
@@ -322,6 +318,17 @@
           <button onclick="sendToDatapathSim()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
             Simulate in Datapath →
           </button>
+        </div>
+      </div>
+
+      <!-- Reverse Decoding Walkthrough (Shown in Machine Code -> Assembly mode) -->
+      <div id="w8-decode-steps-box" class="hidden rounded-2xl bg-cyan-500/5 border border-cyan-500/30 p-5 space-y-3 text-xs sm:text-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-bold uppercase tracking-wider text-cyan-400 text-xs">How to Decode Machine Code → Assembly (Step-by-Step)</span>
+          <span class="font-mono text-[11px] text-slate-400">Leftmost Bits [31..21] First</span>
+        </div>
+        <div id="w8-decode-steps-content" class="space-y-2.5 text-slate-700 dark:text-slate-300 leading-relaxed">
+          <!-- Populated dynamically -->
         </div>
       </div>
 
@@ -343,11 +350,11 @@
         </div>
       </div>
 
-      <!-- Step 3: 4-Bit Nibble Grouping -> Hexadecimal Conversion -->
-      <div class="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+      <!-- Step 3: 4-Bit Nibble Grouping -> Hexadecimal Conversion (Shown in Assembly -> Machine Code mode) -->
+      <div id="w8-step3-section" class="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Step 3 • Binary to Hex (Machine Code) Grouping</span>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Group the 32 bits into eight 4-bit nibbles from left to right to obtain the 8-digit hexadecimal machine code word.</p>
+          <span id="w8-step3-label" class="text-xs font-bold uppercase tracking-wider text-indigo-400">Step 3 • Binary to Hex (Machine Code) Grouping</span>
+          <p id="w8-step3-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Group the 32 bits into eight 4-bit nibbles from left to right to obtain the 8-digit hexadecimal machine code word.</p>
         </div>
 
         <!-- 8 Nibbles Visual Row -->
@@ -406,15 +413,11 @@
               Load
             </button>
           </div>
-
-          <button onclick="toggleRegEditor()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
-            Registers &amp; Mem
-          </button>
         </div>
       </div>
 
-      <!-- Collapsible Register & Memory Values Editor -->
-      <div id="w10-reg-editor" class="hidden pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs font-mono">
+      <!-- Register & Memory Values Editor (Always Visible) -->
+      <div id="w10-reg-editor" class="pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs font-mono">
         <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
           <label class="text-slate-400 block">PC (Dec)</label>
           <input type="number" id="reg-PC" value="100" onchange="updateStateFromInputs()" class="w-full bg-transparent font-bold text-amber-400 focus:outline-none">
@@ -875,7 +878,7 @@
   <section class="max-w-[1360px] w-full mx-auto px-4 sm:px-8 pb-8">
     <div class="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white/80 dark:bg-[#111827]/90 p-3.5 sm:p-4 shadow-sm space-y-3">
       <div class="flex items-center justify-between px-1">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Lecture Quick References (Available Across All Tabs)</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Lecture Quick References</span>
         <span class="text-[11px] text-slate-500">Click either reference card to inspect</span>
       </div>
 
@@ -1195,6 +1198,123 @@
 
     let current32Bits = '10001011000101010000001010001001';
     let currentDecodedAsm = 'ADD X9, X20, X21';
+    let w8Direction = 'asm';
+
+    const w10State = {
+      asm: 'ADD X1, X2, X3',
+      step: 1,
+      regs: { PC: 100, X1: 0, X2: 200, X3: 16, X9: 99, X10: 1000 },
+      memVal: 99
+    };
+
+    function copyHexOutput() {
+      const text = document.getElementById('w8-hex-final').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`Copied ${text} to clipboard!`);
+    }
+
+    function sendToDatapathSim() {
+      try {
+        analyzeInstructionForDatapath(currentDecodedAsm);
+        w10State.asm = currentDecodedAsm;
+        w10State.step = 1;
+        document.getElementById('w10-custom-asm').value = currentDecodedAsm;
+        switchTab('w10');
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function loadW10Preset(asm) {
+      w10State.asm = asm;
+      w10State.step = 1;
+      document.getElementById('w10-custom-asm').value = asm;
+      renderW10();
+    }
+
+    function applyW10CustomInstruction() {
+      const raw = document.getElementById('w10-custom-asm').value.trim();
+      try {
+        analyzeInstructionForDatapath(raw);
+        w10State.asm = raw;
+        w10State.step = 1;
+        renderW10();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function toggleRegEditor() {
+      document.getElementById('w10-reg-editor').classList.toggle('hidden');
+    }
+
+    function updateStateFromInputs() {
+      w10State.regs.PC = parseInt(document.getElementById('reg-PC').value, 10) || 0;
+      w10State.regs.X1 = parseInt(document.getElementById('reg-X1').value, 10) || 0;
+      w10State.regs.X2 = parseInt(document.getElementById('reg-X2').value, 10) || 0;
+      w10State.regs.X3 = parseInt(document.getElementById('reg-X3').value, 10) || 0;
+      w10State.regs.X9 = parseInt(document.getElementById('reg-X9').value, 10) || 0;
+      w10State.regs.X10 = parseInt(document.getElementById('reg-X10').value, 10) || 0;
+      w10State.memVal = parseInt(document.getElementById('mem-val').value, 10) || 0;
+      renderW10();
+    }
+
+    function initW8StaticTables() {
+      const tbody = document.getElementById('w8-ref-table-body');
+      if (tbody) {
+        const formatPartitions = {
+          R: 'opcode[31:21] | Rm[20:16] | shamt[15:10] | Rn[9:5] | Rd[4:0]',
+          R_SHIFT: 'opcode[31:21] | Rm=0[20:16] | shamt[15:10] | Rn[9:5] | Rd[4:0]',
+          I: 'opcode[31:22] | immediate[21:10] | Rn[9:5] | Rd[4:0]',
+          D: 'opcode[31:21] | DT_addr[20:12] | op2[11:10] | Rn[9:5] | Rt[4:0]',
+          CB: 'opcode[31:24] | COND_BR_addr[23:5] | Rt[4:0]',
+          B: 'opcode[31:26] | BR_addr[25:0]'
+        };
+        tbody.innerHTML = Object.entries(LEGV8_ISA).map(([mn, spec]) => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/60 transition">
+            <td class="py-2 px-3 font-bold text-indigo-400">${mn}</td>
+            <td class="py-2 px-3">${spec.format === 'R_SHIFT' ? 'R (Shift)' : spec.format}</td>
+            <td class="py-2 px-3">${spec.opcode}</td>
+            <td class="py-2 px-3 text-slate-400">${toBin(spec.opcode, spec.opBits)}</td>
+            <td class="py-2 px-3 text-slate-500 dark:text-slate-400">${formatPartitions[spec.format]}</td>
+            <td class="py-2 px-3">
+              <button onclick="loadW8Preset('${spec.syntax}'); toggleW8RefDrawer();" class="px-2.5 py-1 rounded bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-400 font-semibold transition cursor-pointer">
+                ${spec.syntax}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const truthBody = document.getElementById('w11-control-truth-body');
+      if (truthBody) {
+        const rows = [
+          ['Reg2Loc',  '0', 'X', '1', '1'],
+          ['ALUSrc',   '0', '1', '1', '0'],
+          ['MemtoReg', '0', '1', 'X', 'X'],
+          ['RegWrite', '1', '1', '0', '0'],
+          ['MemRead',  '0', '1', '0', '0'],
+          ['MemWrite', '0', '0', '1', '0'],
+          ['Branch',   '0', '0', '0', '1'],
+          ['ALUOp1',   '1', '0', '0', '0'],
+          ['ALUOp0',   '0', '0', '0', '1']
+        ];
+        truthBody.innerHTML = rows.map(([sig, r, ldur, stur, cbz]) => `
+          <tr>
+            <td class="py-2 px-3 text-left font-bold text-slate-800 dark:text-slate-200">${sig}</td>
+            <td class="py-2 px-3 tt-cell-R">${r}</td>
+            <td class="py-2 px-3 tt-cell-LDUR">${ldur}</td>
+            <td class="py-2 px-3 tt-cell-STUR">${stur}</td>
+            <td class="py-2 px-3 tt-cell-CBZ">${cbz}</td>
+          </tr>
+        `).join('');
+      }
+    }
 
     function toBin(num, width) {
       let val = num < 0 ? (1 << width) + num : num;
@@ -1231,20 +1351,45 @@
     }
 
     function setW8Direction(dir) {
+      w8Direction = dir;
       const asmBox = document.getElementById('w8-asm-box');
       const binBox = document.getElementById('w8-bin-box');
       const btnAsm = document.getElementById('w8-dir-asm');
       const btnBin = document.getElementById('w8-dir-bin');
+      const presetTitles = document.querySelectorAll('.w8-preset-title');
+
       if (dir === 'asm') {
         asmBox.classList.remove('hidden');
         binBox.classList.add('hidden');
-        btnAsm.className = "px-4 py-2 rounded-lg bg-indigo-600 text-white transition";
-        btnBin.className = "px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition";
+        btnAsm.className = "px-4 py-2 rounded-lg bg-indigo-600 text-white transition cursor-pointer";
+        btnBin.className = "px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition cursor-pointer";
+        presetTitles.forEach(el => {
+          el.textContent = el.dataset.asm;
+          el.classList.remove('text-cyan-400');
+        });
       } else {
         asmBox.classList.add('hidden');
         binBox.classList.remove('hidden');
-        btnBin.className = "px-4 py-2 rounded-lg bg-cyan-600 text-white transition";
-        btnAsm.className = "px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition";
+        btnBin.className = "px-4 py-2 rounded-lg bg-cyan-600 text-white transition cursor-pointer";
+        btnAsm.className = "px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition cursor-pointer";
+        presetTitles.forEach(el => {
+          el.textContent = el.dataset.hex;
+          el.classList.add('text-cyan-400');
+        });
+      }
+      renderW8Visualizer();
+    }
+
+    function loadW8Preset(asm) {
+      switchTab('w8');
+      if (w8Direction === 'asm') {
+        document.getElementById('w8-asm-input').value = asm;
+        convertFromAssembly();
+      } else {
+        const { bits } = encodeAssemblyString(asm);
+        const hexStr = parseInt(bits, 2).toString(16).toUpperCase().padStart(8, '0');
+        document.getElementById('w8-machine-input').value = hexStr;
+        convertFromMachine();
       }
     }
 
@@ -1498,11 +1643,7 @@
       const isaEntry = LEGV8_ISA[info.mnemonic];
 
       document.getElementById('w8-format-badge').textContent = info.formatLabel;
-      document.getElementById('w8-format-desc').textContent = info.formatDesc;
       document.getElementById('w8-decoded-asm').textContent = info.asm;
-      document.getElementById('w8-siblings-banner').innerHTML = isaEntry
-        ? `<strong>Format Family:</strong> ${isaEntry.siblings}`
-        : `<strong>Format Family:</strong> Custom R-Type layout (11-5-6-5-5 bits)`;
 
       const fieldsCont = document.getElementById('w8-fields-container');
       let bitOffset = 31;
@@ -1576,119 +1717,54 @@
         </div>
       `).join('');
 
-      // Pedagogical Explanation
+      // Direction-aware Step Labels & Pedagogical Walkthrough
+      const decodeStepsBox = document.getElementById('w8-decode-steps-box');
+      const decodeStepsContent = document.getElementById('w8-decode-steps-content');
+      const step3Section = document.getElementById('w8-step3-section');
+      const step2Lbl = document.getElementById('w8-step2-label');
       const fieldSummary = info.fields.map(f => `<strong class="${f.color.text}">${f.name}</strong> = ${f.dec}<sub>10</sub> (${f.bits}<sub>2</sub>)`).join(' → ');
       const nibbleSummary = nibbles.map(n => `${n.slice}<sub>2</sub>=${n.hexDigit}<sub>16</sub>`).join(', ');
-      document.getElementById('w8-explanation-box').innerHTML = `
-        <div><strong>1. Field Encoding (${info.formatLabel}):</strong> ${fieldSummary}.</div>
-        <div><strong>2. 32-Bit Binary (Machine Code):</strong> <code class="font-mono text-xs text-indigo-400">${current32Bits.match(/.{1,4}/g).join(' ')}</code></div>
-        <div><strong>3. Hexadecimal (Machine Code) Conversion:</strong> ${nibbleSummary} → <strong class="text-indigo-400 font-mono">0x${hexStr}</strong>.</div>
-      `;
-    }
 
-    function copyHexOutput() {
-      const text = document.getElementById('w8-hex-final').textContent;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(`Copied ${text} to clipboard!`);
-    }
+      if (w8Direction === 'bin') {
+        decodeStepsBox.classList.remove('hidden');
+        if (step3Section) step3Section.classList.add('hidden');
+        step2Lbl.textContent = 'Step 2 • Opcode Lookup & Field Partitioning';
 
-    function sendToDatapathSim() {
-      document.getElementById('w10-custom-asm').value = currentDecodedAsm;
-      switchTab('w10');
-      applyW10CustomInstruction();
-    }
+        const top11Bits = current32Bits.slice(0, 11);
+        const top11Dec = parseInt(top11Bits, 2);
+        const opField = info.fields[0];
+        let opcodeCheckText = '';
 
-    function initW8StaticTables() {
-      const tbody = document.getElementById('w8-ref-table-body');
-      const layoutDesc = {
-        R: 'opcode(11) | Rm(5) | shamt(6) | Rn(5) | Rd(5)',
-        R_SHIFT: 'opcode(11) | Rm=0(5) | shamt(6) | Rn(5) | Rd(5)',
-        D: 'opcode(11) | address(9) | op2=0(2) | Rn(5) | Rt(5)',
-        I: 'opcode(10) | immediate(12) | Rn(5) | Rd(5)',
-        B: 'opcode(6) | address(26)',
-        CB: 'opcode(8) | address(19) | Rt(5)'
-      };
-      tbody.innerHTML = Object.entries(LEGV8_ISA).map(([name, s]) => `
-        <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/60 cursor-pointer" onclick="loadW8Preset('${s.syntax}')">
-          <td class="py-2 px-3 font-bold text-indigo-400">${name}</td>
-          <td class="py-2 px-3">${s.format.replace('_SHIFT', '')}-Format</td>
-          <td class="py-2 px-3">${s.opcode}<sub>10</sub></td>
-          <td class="py-2 px-3 text-slate-400">${toBin(s.opcode, s.opBits)}</td>
-          <td class="py-2 px-3 text-slate-500 dark:text-slate-300">${layoutDesc[s.format]}</td>
-          <td class="py-2 px-3 text-emerald-400">${s.syntax}</td>
-        </tr>
-      `).join('');
+        if (opField.width === 11) {
+          opcodeCheckText = `Inspect the leftmost <strong>11 bits [31:21]</strong>: <code class="font-mono text-indigo-400">${top11Bits}<sub>2</sub> = ${top11Dec}<sub>10</sub></code>. This matches <strong class="text-indigo-400">${info.mnemonic}</strong> directly in the 11-bit opcode table, confirming a <strong>${info.formatLabel}</strong> layout.`;
+        } else {
+          const widthExplanation = opField.width === 10
+            ? 'an <strong>I-Format</strong> instruction (10-bit opcode)'
+            : opField.width === 8
+              ? 'a <strong>CB-Format</strong> instruction (8-bit opcode)'
+              : 'a <strong>B-Format</strong> instruction (6-bit opcode)';
+          opcodeCheckText = `First check the leftmost <strong>11 bits [31:21]</strong>: <code class="font-mono text-rose-400">${top11Bits}<sub>2</sub> (${top11Dec}<sub>10</sub>)</code> — <strong>no 11-bit R/D-type opcode matches!</strong> Because different LEGv8 formats have different opcode bit widths, we narrow our check to the leftmost <strong>${opField.width} bits [31:${32 - opField.width}]</strong>: <code class="font-mono text-cyan-400">${opField.bits}<sub>2</sub> = ${opField.dec}<sub>10</sub></code>, which matches <strong class="text-cyan-400">${info.mnemonic}</strong> (${widthExplanation}).`;
+        }
 
-      // Populate Week 11 Control Truth Table (Slide 20)
-      const truthRows = [
-        ['I[31:21] (Opcode)', '1xx01011000', '11111000010', '11111000000', '10110100xxx'],
-        ['Reg2Loc', '0', 'X', '1', '1'],
-        ['ALUSrc', '0', '1', '1', '0'],
-        ['MemtoReg', '0', '1', 'X', 'X'],
-        ['RegWrite', '1', '1', '0', '0'],
-        ['MemRead', '0', '1', '0', '0'],
-        ['MemWrite', '0', '0', '1', '0'],
-        ['Branch', '0', '0', '0', '1'],
-        ['ALUOp1', '1', '0', '0', '0'],
-        ['ALUOp0', '0', '0', '0', '1'],
-      ];
-      document.getElementById('w11-control-truth-body').innerHTML = truthRows.map((r, idx) => `
-        <tr class="${idx === 0 ? 'bg-slate-50 dark:bg-slate-950 font-semibold text-slate-400' : ''}">
-          <td class="py-2 px-3 text-left font-bold text-slate-900 dark:text-white">${r[0]}</td>
-          <td class="py-2 px-3 tt-cell-R">${r[1]}</td>
-          <td class="py-2 px-3 tt-cell-LDUR">${r[2]}</td>
-          <td class="py-2 px-3 tt-cell-STUR">${r[3]}</td>
-          <td class="py-2 px-3 tt-cell-CBZ">${r[4]}</td>
-        </tr>
-      `).join('');
-    }
+        const remainingFields = info.fields.slice(1).map(f => `<strong class="${f.color.text}">${f.name}</strong> = ${f.bits}<sub>2</sub> (${f.dec}<sub>10</sub>)`).join(', ');
+        const hexToBinSummary = nibbles.map(n => `${n.hexDigit}<sub>16</sub>=${n.slice}<sub>2</sub>`).join(', ');
 
-    // =========================================================================
-    // WEEK 10 & 11: SINGLE-CYCLE DATAPATH STEP-BY-STEP SIMULATOR
-    // =========================================================================
-    let w10State = {
-      asm: 'ADD X1, X2, X3',
-      step: 1, // 1..5, or 0 for Full Cycle overview
-      regs: { PC: 100, X1: 0, X2: 200, X3: 16, X4: 0, X5: 50, X6: 18, X9: 99, X10: 1000, X19: 0 },
-      memVal: 99
-    };
+        decodeStepsContent.innerHTML = `
+          <div><strong>Step A — Expand Hex to 32-Bit Binary:</strong> ${hexToBinSummary} → <code class="font-mono text-xs text-cyan-400">${current32Bits.match(/.{1,4}/g).join(' ')}</code>.</div>
+          <div><strong>Step B — Check Leftmost Opcode Bits:</strong> ${opcodeCheckText}</div>
+          <div><strong>Step C — Partition Remaining ${32 - opField.width} Bits (${info.formatLabel}):</strong> Using the ${info.formatLabel} bit boundaries, extract ${remainingFields}.</div>
+          <div><strong>Step D — Write Assembly Instruction:</strong> Combine mnemonic <strong class="text-indigo-400">${info.mnemonic}</strong> with the decoded operands → <code class="font-mono font-bold text-emerald-400">${info.asm}</code>.</div>
+        `;
+      } else {
+        decodeStepsBox.classList.add('hidden');
+        if (step3Section) step3Section.classList.remove('hidden');
+        step2Lbl.textContent = 'Step 2 • Bit Field Breakdown';
 
-    function toggleRegEditor() {
-      document.getElementById('w10-reg-editor').classList.toggle('hidden');
-    }
-
-    function updateStateFromInputs() {
-      w10State.regs.PC  = parseInt(document.getElementById('reg-PC').value, 10) || 100;
-      w10State.regs.X1  = parseInt(document.getElementById('reg-X1').value, 10) || 0;
-      w10State.regs.X2  = parseInt(document.getElementById('reg-X2').value, 10) || 0;
-      w10State.regs.X3  = parseInt(document.getElementById('reg-X3').value, 10) || 0;
-      w10State.regs.X9  = parseInt(document.getElementById('reg-X9').value, 10) || 0;
-      w10State.regs.X10 = parseInt(document.getElementById('reg-X10').value, 10) || 0;
-      w10State.memVal   = parseInt(document.getElementById('mem-val').value, 10) || 0;
-      renderW10();
-    }
-
-    function loadW10Preset(asm) {
-      document.getElementById('w10-custom-asm').value = asm;
-      w10State.asm = asm;
-      w10State.step = 1;
-      renderW10();
-    }
-
-    function applyW10CustomInstruction() {
-      const raw = document.getElementById('w10-custom-asm').value.trim();
-      try {
-        const { normalizedAsm } = encodeAssemblyString(raw);
-        w10State.asm = normalizedAsm;
-        w10State.step = 1;
-        renderW10();
-      } catch (e) {
-        showToast(e.message);
+        document.getElementById('w8-explanation-box').innerHTML = `
+          <div><strong>1. Field Encoding (${info.formatLabel}):</strong> ${fieldSummary}.</div>
+          <div><strong>2. 32-Bit Binary (Machine Code):</strong> <code class="font-mono text-xs text-indigo-400">${current32Bits.match(/.{1,4}/g).join(' ')}</code></div>
+          <div><strong>3. Hexadecimal (Machine Code) Conversion:</strong> ${nibbleSummary} → <strong class="text-indigo-400 font-mono">0x${hexStr}</strong>.</div>
+        `;
       }
     }
 
